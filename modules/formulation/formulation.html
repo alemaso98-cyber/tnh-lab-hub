@@ -1,166 +1,191 @@
-<!-- Tool: Calcolatore Formulazioni Lipidiche -->
-<section class="formulation-module">
-  <!-- Barra superiore preset + azioni rapide -->
-  <div class="inv-tabs-bar">
-    <div class="inv-tabs" role="tablist" aria-label="Viste calcolatore formulazioni">
-      <button type="button" class="inv-tab active" role="tab" aria-selected="true" data-fm-tab="calc" id="fm-tab-calc-btn">
-        Calcolatore
-      </button>
-      <button type="button" class="inv-tab" role="tab" aria-selected="false" data-fm-tab="catalog" id="fm-tab-catalog-btn">
-        Catalogo MW &amp; Conc.
-      </button>
-    </div>
-
-    <div class="toolbar-group">
-      <button type="button" class="btn btn-secondary btn-sm" id="fm-copy-btn">
-        <span data-fm-icon="copy" aria-hidden="true" style="display:inline-flex;"></span>
-        Copia ricetta
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm" id="fm-export-btn">
-        <span data-fm-icon="export" aria-hidden="true" style="display:inline-flex;"></span>
-        Export CSV
-      </button>
-      <button type="button" class="btn btn-primary btn-sm" id="fm-save-preset-btn">
-        <span data-fm-icon="save" aria-hidden="true" style="display:inline-flex;"></span>
-        Salva preset
-      </button>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       TAB 1: CALCOLATORE
-       ========================================================= -->
-  <div id="fm-panel-calc" role="tabpanel">
-    <!-- Preset rapidi + Target peso totale -->
-    <div class="card fm-controls-card">
-      <div class="card-body fm-controls-grid">
-        <div>
-          <div class="form-label" style="margin-bottom:8px;">Formulazioni preset (click per caricare)</div>
-          <div id="fm-presets-bar" class="fm-presets-bar"></div>
-        </div>
-
-        <div class="fm-target-box">
-          <label class="form-label" for="fm-total-ug">Peso totale lipidi core (µg) *</label>
-          <div class="fm-target-row">
-            <input type="number" id="fm-total-ug" class="form-control tabular fm-target-input" min="1" step="50" value="2400">
-            <span class="fm-target-unit">µg</span>
-          </div>
-          <div class="fm-quick-weights">
-            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="1000">1 mg</button>
-            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="2400">2.4 mg</button>
-            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="5000">5 mg</button>
-            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="10000">10 mg</button>
-          </div>
-        </div>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TNH Lab Hub — Formulazioni Lipidiche</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #F7F3EE;
+      --surface: #FFFDFB;
+      --border: #E6DDD3;
+      --text: #2B211F;
+      --text-muted: #766661;
+      --primary: #7C2229;
+      --primary-hover: #5E181E;
+      --ok-bg: #E4ECE6;
+      --ok-text: #355E44;
+      --warn-bg: #F6ECD4;
+      --warn-text: #8A6518;
+      --extra-bg: #F4E9E1;
+      --extra-text: #8F4B2A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+    .subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+    .badge-safe {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--ok-bg); color: var(--ok-text);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(124, 34, 41, 0.25); border-color: var(--primary); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.88rem; }
+    th { font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.03em; }
+    tr.extra-row td { background: rgba(244, 233, 225, 0.35); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .role-tag { font-weight: 600; font-size: 0.82rem; }
+    .role-extra { color: var(--extra-text); }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .warn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--warn-bg); color: var(--warn-text);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    }
+    .note-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .note-panel.open { display: block; }
+    .note-panel textarea { width: 100%; min-height: 74px; resize: vertical; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 18px; }
+    .kpi span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+    .kpi strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    i[data-lucide] { width: 16px; height: 16px; }
+    @media (max-width: 640px) { body { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1><i data-lucide="flask-conical"></i> Calcolatore Formulazioni Lipidiche</h1>
+        <p class="subtitle">Modalità ricerca isolata: le modifiche di rapporto molare o concentrazione stock non alterano l'inventario.</p>
       </div>
-    </div>
+      <div class="row" style="gap: 8px;">
+        <span class="badge-safe"><i data-lucide="shield-check"></i> Solo lettura / Offline-safe</span>
+        <a href="../../index.html" class="btn btn-sm" style="text-decoration:none;"><i data-lucide="arrow-left"></i> Torna all'Hub</a>
+      </div>
+    </header>
 
-    <!-- Avviso somma molare (se != 100%) -->
-    <div id="fm-ratio-alert" class="callout callout--warn fm-alert" hidden></div>
-
-    <!-- Riepilogo KPI risultati -->
-    <div class="kpi-grid fm-kpi-grid" aria-label="Totali formulazione">
-      <div class="kpi-card fm-kpi-static">
-        <span class="kpi-label">Somma molare (core)</span>
-        <span class="kpi-value" id="fm-kpi-molar">100,00%</span>
-        <span class="kpi-sub">Esclusi extra (* / **)</span>
-      </div>
-      <div class="kpi-card fm-kpi-static">
-        <span class="kpi-label">Peso totale (core + extra)</span>
-        <span class="kpi-value" id="fm-kpi-mass">0 µg</span>
-        <span class="kpi-sub" id="fm-kpi-mass-sub"></span>
-      </div>
-      <div class="kpi-card fm-kpi-static">
-        <span class="kpi-label">Moli totali</span>
-        <span class="kpi-value" id="fm-kpi-mols">0 µmol</span>
-        <span class="kpi-sub">Core + extra</span>
-      </div>
-      <div class="kpi-card fm-kpi-static fm-kpi-volume">
-        <span class="kpi-label">Volume totale da pipettare</span>
-        <span class="kpi-value kpi-value--brand" id="fm-kpi-vol">0 µL</span>
-        <span class="kpi-sub">Controlla le conc. reali (Check!)</span>
-      </div>
-    </div>
-
-    <!-- Tabella interattiva formulazione -->
     <div class="card">
-      <div class="card-header">
-        <div>
-          <h3 class="card-title">Composizione batch</h3>
-          <p class="text-small text-muted" style="margin-top:2px;">
-            Modifica lipide, % molare o concentrazione stock. I volumi (µL) si aggiornano istantaneamente.
-          </p>
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <div class="field">
+            <label for="recipeName">Nome formulazione</label>
+            <input id="recipeName" type="text" value="3C+" placeholder="Es. 3C+, Lotto #12..." />
+          </div>
+          <div class="field">
+            <label for="userName">Utente</label>
+            <input id="userName" type="text" placeholder="Il tuo nome" />
+          </div>
+          <div class="field">
+            <label for="totalWeight">Total Lipid Weight (µg)</label>
+            <input id="totalWeight" type="number" step="any" min="0" value="2400" style="width: 160px;" />
+          </div>
         </div>
-        <span class="badge badge--basso" title="Verifica sempre la concentrazione della vial che hai in mano prima di pipettare">
-          <span class="badge-dot"></span>
-          Check conc. stock!
-        </span>
+        <div class="row" style="gap: 8px;">
+          <button id="toggleNoteBtn" class="btn" type="button"><i data-lucide="sticky-note"></i> Nota rapida</button>
+          <button id="exportCsvBtn" class="btn btn-primary" type="button"><i data-lucide="download"></i> Esporta CSV</button>
+        </div>
       </div>
 
+      <div class="presets" id="presetBar">
+        <span style="font-size:0.8rem; color:var(--text-muted); align-self:center; font-weight:600;">Preset:</span>
+      </div>
+
+      <div id="notePanel" class="note-panel">
+        <div class="field">
+          <label for="quickNote">Nota rapida (inclusa nell'esportazione CSV)</label>
+          <textarea id="quickNote" placeholder="Es. Buffer PBS pH 7.4, estrusione 100 nm, lotto DOPC utilizzato..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="table-wrap">
-        <table class="data-table fm-table">
+        <table>
           <thead>
             <tr>
-              <th>Ruolo</th>
-              <th style="min-width:215px;">Lipide</th>
-              <th>Molar ratio (%)</th>
-              <th>MW (g/mol)</th>
-              <th>Mass frac.</th>
-              <th>Massa (µg)</th>
-              <th>Moli (µmol)</th>
-              <th style="min-width:140px;">Conc. stock (mg/mL)</th>
-              <th class="fm-col-vol">Volume (µL)</th>
+              <th style="width:155px;">Ruolo</th>
+              <th>Lipide / Extra</th>
+              <th style="width:110px;">Molar ratio</th>
+              <th class="num" style="width:105px;">MW (g/mol)</th>
+              <th style="width:130px;">Conc. stock (mg/mL)</th>
+              <th class="num" style="width:105px;">Mass (µg)</th>
+              <th class="num" style="width:105px;">Mols (µmol)</th>
+              <th class="num" style="width:115px;">Volume (µL)</th>
             </tr>
           </thead>
-          <tbody id="fm-tbody"></tbody>
-          <tfoot id="fm-tfoot"></tfoot>
+          <tbody id="calcBody"></tbody>
         </table>
       </div>
 
-      <div class="table-footer fm-footnotes">
-        <span><strong>* Functionalization:</strong> non rientra nel 100% del molar ratio core.</span>
-        <span><strong>** Fluorophore:</strong> calcolato in mol% rispetto al totale dei lipidi core.</span>
+      <div class="status-bar">
+        <div class="kpis">
+          <div class="kpi"><span>Somma ratio base</span><strong id="kpiRatio">0</strong></div>
+          <div class="kpi"><span>Totale moli base (µmol)</span><strong id="kpiMols">0</strong></div>
+          <div class="kpi"><span>Totale massa base (µg)</span><strong id="kpiMass">0</strong></div>
+          <div class="kpi"><span>Volume totale stimato (µL)</span><strong id="kpiVol">0</strong></div>
+        </div>
+        <div id="ratioStatus"></div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       TAB 2: CATALOGO MW & CONCENTRAZIONI DI DEFAULT
-       ========================================================= -->
-  <div id="fm-panel-catalog" role="tabpanel" hidden>
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h3 class="card-title">Libreria lipidi, fluorofori e funzionalizzazioni</h3>
-          <p class="text-small text-muted" style="margin-top:2px;">
-            Valori caricati dal foglio Excel. Puoi aggiungerne di nuovi o aggiornare concentrazioni/MW di default (salvati nel browser).
-          </p>
-        </div>
-        <div class="toolbar-group">
-          <button type="button" class="btn btn-primary btn-sm" id="fm-cat-add-btn">
-            <span data-fm-icon="add" aria-hidden="true" style="display:inline-flex;"></span>
-            Aggiungi voce
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="fm-cat-reset-btn">
-            Ripristina default Excel
-          </button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tipo</th>
-              <th>Nome</th>
-              <th>Conc. default (mg/mL)</th>
-              <th>MW (g/mol)</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="fm-cat-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
+  <script src="formulations_data.js"></script>
+  <script src="formulations.js"></script>
+</body>
+</html>
