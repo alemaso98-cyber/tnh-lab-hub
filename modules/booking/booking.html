@@ -1,0 +1,97 @@
+<!-- Modulo: Prenotazione Strumenti -->
+<section class="booking-module">
+  <!-- Elenco rapido strumenti disponibili -->
+  <div id="bk-instrument-grid" class="instrument-grid" aria-label="Strumenti disponibili"></div>
+
+  <div class="booking-layout">
+    <!-- Colonna sinistra: form nuova prenotazione -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Nuova prenotazione</h3>
+      </div>
+      <div class="card-body">
+        <div id="bk-viewer-notice" class="callout" hidden>
+          Con il ruolo <strong>viewer</strong> puoi consultare e filtrare il calendario, ma non inserire nuove prenotazioni.
+        </div>
+
+        <form id="bk-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label class="form-label" for="bk-instrument">Strumento *</label>
+            <select id="bk-instrument" class="form-control" required></select>
+          </div>
+
+          <div>
+            <label class="form-label" for="bk-date">Data *</label>
+            <input type="date" id="bk-date" class="form-control tabular" required>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="bk-start">Ora inizio *</label>
+              <input type="time" id="bk-start" class="form-control tabular" required value="09:00">
+            </div>
+            <div>
+              <label class="form-label" for="bk-end">Ora fine *</label>
+              <input type="time" id="bk-end" class="form-control tabular" required value="11:00">
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="bk-note">Nota / campione</label>
+            <textarea id="bk-note" class="form-control" placeholder="es. Analisi PDI LNP batch #12..."></textarea>
+          </div>
+
+          <p id="bk-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="bk-submit-btn" class="btn btn-primary btn-block">
+            Conferma prenotazione
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Colonna destra: elenco prenotazioni filtrabile -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Prenotazioni programmate</h3>
+        <div class="booking-filters">
+          <div class="form-group">
+            <label class="form-label" for="bk-filter-instrument">Strumento</label>
+            <select id="bk-filter-instrument" class="form-control">
+              <option value="">Tutti gli strumenti</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bk-filter-date">Data</label>
+            <input type="date" id="bk-filter-date" class="form-control tabular">
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="bk-today-btn">Oggi</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="bk-reset-btn">Tutte</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Fascia oraria</th>
+              <th>Strumento</th>
+              <th>Utente</th>
+              <th>Nota</th>
+              <th id="bk-actions-col">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="bk-tbody">
+            <tr><td colspan="6" class="text-muted">Caricamento prenotazioni...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="bk-count-label">0 prenotazioni</span>
+        <span>Controllo anti-sovrapposizione attivo</span>
+      </div>
+    </div>
+  </div>
+</section>

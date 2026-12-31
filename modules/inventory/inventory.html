@@ -1,0 +1,190 @@
+<!-- Modulo: Inventario Lipidi (2 tab: Stock & Vial + Riepilogo & Acquisti) -->
+<section class="inventory-module">
+  <!-- KPI riepilogativi essenziali -->
+  <div class="kpi-grid" aria-label="Riepilogo rapido inventario lipidi">
+    <button type="button" class="kpi-card active" data-inv-kpi="all">
+      <span class="kpi-label">Righe stock</span>
+      <span class="kpi-value" id="inv-kpi-rows">0</span>
+    </button>
+    <button type="button" class="kpi-card" data-inv-kpi="chiuso">
+      <span class="kpi-label">Vial chiuse</span>
+      <span class="kpi-value kpi-value--ok" id="inv-kpi-closed">0</span>
+    </button>
+    <button type="button" class="kpi-card" data-inv-kpi="aperto">
+      <span class="kpi-label">Vial aperte</span>
+      <span class="kpi-value kpi-value--warn" id="inv-kpi-opened">0</span>
+    </button>
+    <button type="button" class="kpi-card" data-inv-kpi="purchases">
+      <span class="kpi-label">Max 3C stimabile</span>
+      <span class="kpi-value kpi-value--brand" id="inv-kpi-3c">—</span>
+      <span class="kpi-sub" id="inv-kpi-3c-sub"></span>
+    </button>
+  </div>
+
+  <!-- Tab switcher: specchio dei 2 fogli Inventory / Purchases -->
+  <div class="inv-tabs-bar">
+    <div class="inv-tabs" role="tablist" aria-label="Viste inventario lipidi">
+      <button type="button" class="inv-tab active" role="tab" aria-selected="true" data-inv-tab="stock" id="inv-tab-stock-btn">
+        Stock &amp; Vial
+      </button>
+      <button type="button" class="inv-tab" role="tab" aria-selected="false" data-inv-tab="purchases" id="inv-tab-purchases-btn">
+        Riepilogo &amp; Acquisti
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <span id="inv-readonly-hint" class="badge badge--neutral" hidden>Sola lettura (viewer)</span>
+      <button type="button" class="btn btn-primary" id="inv-add-btn" hidden>
+        <span data-inv-icon="add" aria-hidden="true" style="display:inline-flex;"></span>
+        Aggiungi vial
+      </button>
+      <input type="file" id="inv-csv-file-input" accept=".csv,text/csv" hidden>
+      <button type="button" class="btn btn-secondary" id="inv-import-btn" hidden>
+        <span data-inv-icon="import" aria-hidden="true" style="display:inline-flex;"></span>
+        Import CSV
+      </button>
+      <button type="button" class="btn btn-secondary" id="inv-export-btn">
+        <span data-inv-icon="export" aria-hidden="true" style="display:inline-flex;"></span>
+        Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 1: STOCK & VIAL (foglio "Inventory")
+       ========================================================= -->
+  <div id="inv-panel-stock" class="card" role="tabpanel">
+    <div class="filters-bar inv-filters-stock">
+      <div>
+        <label class="form-label" for="inv-search">Cerca lipide o M-LOT</label>
+        <div class="search-wrap">
+          <span data-inv-icon="search" aria-hidden="true"></span>
+          <input
+            type="search"
+            id="inv-search"
+            class="form-control"
+            placeholder="es. DOPC, 5662, chloroform..."
+          >
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="inv-filter-stato">Stato</label>
+        <select id="inv-filter-stato" class="form-control">
+          <option value="">Tutti</option>
+          <option value="chiuso">Chiuso</option>
+          <option value="aperto">Aperto</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label" for="inv-filter-pos">Posizione (-20 °C)</label>
+        <select id="inv-filter-pos" class="form-control">
+          <option value="">Entrambi i freezer</option>
+          <option value="chimico">Chimico</option>
+          <option value="backup">Backup</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label" for="inv-filter-forma">Forma</label>
+        <select id="inv-filter-forma" class="form-control">
+          <option value="">Tutte</option>
+          <option value="polvere">Polvere</option>
+          <option value="soluzione">Soluzione</option>
+        </select>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-ghost btn-sm" id="inv-reset-filters-btn" title="Azzera filtri">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>M-LOT</th>
+            <th>Stato</th>
+            <th>Posizione</th>
+            <th>mg / vial</th>
+            <th>Vial</th>
+            <th>Forma / Conc.</th>
+            <th>Tot mg chiusi</th>
+            <th>Commenti</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody id="inv-tbody">
+          <tr><td colspan="10" class="text-muted">Caricamento inventario...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span id="inv-count-label">0 righe visualizzate</span>
+      <span id="inv-step-hint"></span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 2: RIEPILOGO & ACQUISTI (foglio "Purchases")
+       ========================================================= -->
+  <div id="inv-panel-purchases" role="tabpanel" hidden>
+    <div id="inv-3c-callout" class="callout callout--warn inv-3c-callout" hidden></div>
+
+    <div class="card">
+      <div class="filters-bar inv-filters-purchases">
+        <div>
+          <label class="form-label" for="inv-pur-search">Cerca nel riepilogo</label>
+          <div class="search-wrap">
+            <span data-inv-icon="search" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="inv-pur-search"
+              class="form-control"
+              placeholder="Nome lipide..."
+            >
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="inv-pur-filter">Visualizza</label>
+          <select id="inv-pur-filter" class="form-control">
+            <option value="">Tutti i lipidi</option>
+            <option value="3c">Solo componenti 3C</option>
+            <option value="empty">Solo esauriti (0 mg chiusi)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Lipide</th>
+              <th>mg chiusi tot.</th>
+              <th># vial chiuse</th>
+              <th># vial aperte</th>
+              <th>% massa 3C</th>
+              <th>3C stimabile (mg)</th>
+              <th>Prezzo / 25 mg (€)</th>
+              <th>Link acquisto</th>
+              <th id="inv-pur-actions-th">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="inv-pur-tbody">
+            <tr><td colspan="9" class="text-muted">Caricamento riepilogo...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="inv-pur-count-label">0 lipidi</span>
+        <span>Totale mg chiusi e 3C calcolati automaticamente da Stock &amp; Vial</span>
+      </div>
+    </div>
+  </div>
+</section>

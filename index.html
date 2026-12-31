@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TNH Lab Hub — Gestionale Laboratorio</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="apple-touch-icon" href="./assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- =========================================================
+       SCHERMATA DI LOGIN (visibile se non esiste sessione valida)
+       ========================================================= -->
+  <div id="login-screen" class="login-screen" aria-label="Accesso al portale">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-logo-frame brand-logo-frame--lg">
+          <img src="./assets/logo.png" alt="Logo TNH Lab" class="brand-logo-img">
+        </div>
+        <div>
+          <h1>TNH Lab Hub</h1>
+          <p class="login-subtitle">TrojaNanoHorse Lab · Gestionale modulare</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form" autocomplete="off">
+        <label for="token-input" class="form-label">Chiave di accesso personale</label>
+        <div class="token-field">
+          <input
+            type="password"
+            id="token-input"
+            name="token"
+            class="form-control"
+            placeholder="Inserisci il tuo token (es. tnh_...)"
+            required
+          >
+          <button type="button" id="toggle-token-btn" class="btn-icon-inline" title="Mostra o nascondi chiave" aria-label="Mostra o nascondi chiave">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+          Accedi al laboratorio
+        </button>
+      </form>
+
+      <!-- Suggerimento chiavi demo: mostrato via JS solo quando USE_MOCK === true -->
+      <div id="mock-keys-hint" class="mock-hint" hidden>
+        <p class="mock-hint-title">Modalità demo locale (<code>USE_MOCK: true</code>)</p>
+        <p class="mock-hint-desc">Seleziona o inserisci una chiave di prova:</p>
+        <div class="mock-key-list" id="mock-key-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SHELL APPLICATIVA PRINCIPALE (Sidebar + Topbar + Modulo)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Backdrop mobile per chiusura sidebar -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar di navigazione -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigazione principale">
+      <div class="sidebar-header">
+        <div class="sidebar-brand-group">
+          <div class="brand-logo-frame brand-logo-frame--sm">
+            <img src="./assets/logo.png" alt="Logo TNH Lab" class="brand-logo-img">
+          </div>
+          <div class="sidebar-brand-text">
+            <strong>TNH Lab Hub</strong>
+            <span id="env-badge" class="env-badge">DEMO</span>
+          </div>
+        </div>
+        <button type="button" id="menu-toggle-btn" class="sidebar-toggle-btn" title="Comprimi o espandi menu laterale" aria-label="Comprimi o espandi menu laterale" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav">
+        <!-- Accesso rapido / Favorite Tools (personalizzabile per utente con 🤩) -->
+        <div id="favorites-nav-section" class="nav-section-favorites">
+          <div class="nav-section-label">
+            <span class="fav-section-emoji" aria-hidden="true">🤩</span>
+            Accesso rapido
+          </div>
+          <div id="favorites-nav-list" class="nav-list">
+            <!-- Popolato dinamicamente da js/app.js -->
+          </div>
+        </div>
+
+        <div class="nav-section-modules">
+          <div class="nav-section-label">Moduli</div>
+          <div id="module-nav-list" class="nav-list">
+            <!-- Popolato dinamicamente da js/app.js in base a CONFIG.MODULES -->
+          </div>
+        </div>
+
+        <div id="admin-nav-section" class="nav-section-admin" hidden>
+          <div class="nav-section-label">Amministrazione</div>
+          <button type="button" class="nav-item" id="nav-logs-btn" data-view="logs" title="Log attività" aria-label="Log attività">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M8 13h8"/>
+                <path d="M8 17h5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Log attività</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Informazioni utente corrente + Esci -->
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-avatar" class="user-avatar" aria-hidden="true">U</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">—</div>
+            <div class="user-role-row">
+              <span id="user-role-badge" class="role-badge">viewer</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-block logout-btn" title="Esci" aria-label="Esci">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-label">Esci</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area contenuto principale -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div>
+            <h2 id="page-title" class="page-title">Caricamento...</h2>
+            <p id="page-subtitle" class="page-subtitle"></p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="topbar-fav-btn" class="fav-topbar-btn" title="Aggiungi o rimuovi da Accesso rapido" hidden>
+            <span class="fav-emoji" aria-hidden="true">🤩</span>
+            <span id="topbar-fav-label">Aggiungi ai rapidi</span>
+          </button>
+          <span id="topbar-mode-pill" class="mode-pill" title="Origine dati attiva">Mock Locale</span>
+        </div>
+      </header>
+
+      <!-- Contenitore dinamico dei moduli (iniettati dal router js/app.js) -->
+      <main id="module-container" class="module-container" tabindex="-1">
+        <div class="loading-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Caricamento modulo...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Contenitore globale per modali e notifiche toast -->
+  <div id="modal-root" class="modal-root" hidden></div>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Script applicativi in ordine di dipendenza (nessun bundler necessario) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

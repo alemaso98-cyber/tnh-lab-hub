@@ -1,0 +1,770 @@
+{
+    "users":  [
+                  {
+                      "token":  "tnh_admin_demo",
+                      "nome":  "Dr.ssa Elena Rossi",
+                      "ruolo":  "admin",
+                      "email":  "e.rossi@tnhlab.it"
+                  },
+                  {
+                      "token":  "tnh_member_demo",
+                      "nome":  "Marco Bianchi",
+                      "ruolo":  "member",
+                      "email":  "m.bianchi@tnhlab.it"
+                  },
+                  {
+                      "token":  "tnh_viewer_demo",
+                      "nome":  "Giulia Ferri (Ospite)",
+                      "ruolo":  "viewer",
+                      "email":  "g.ferri@tnhlab.it"
+                  }
+              ],
+    "lipids":  [
+                   {
+                       "id":  "LIP-001",
+                       "nome":  "18:1 PE (DOPE)",
+                       "m_lot":  "5736CJD445",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-002",
+                       "nome":  "18:1 PE (DOPE)",
+                       "m_lot":  "5736CNA448",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-003",
+                       "nome":  "18:2 PE",
+                       "m_lot":  "5739CJA113",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-004",
+                       "nome":  "18:2 PE",
+                       "m_lot":  "5739CJF113",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-005",
+                       "nome":  "CHOL",
+                       "m_lot":  "5092PPC112",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  500,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-006",
+                       "nome":  "CHEMS",
+                       "m_lot":  "A85524P/0001/CG31G",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  1000,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-007",
+                       "nome":  "DOPA",
+                       "m_lot":  "5568CNA152",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  100,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-008",
+                       "nome":  "DOPA",
+                       "m_lot":  "5568CNB152",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  5,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-009",
+                       "nome":  "DOPC",
+                       "m_lot":  "5662CNG341",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "",
+                       "conc_mg_ml":  "",
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-010",
+                       "nome":  "DOPC",
+                       "m_lot":  "5662CND341",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  100,
+                       "vial":  1,
+                       "forma":  "",
+                       "conc_mg_ml":  "",
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-011",
+                       "nome":  "DOPC",
+                       "m_lot":  "5662CNC342",
+                       "stato":  "chiuso",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-012",
+                       "nome":  "DOTAP",
+                       "m_lot":  "6361CNB174",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-013",
+                       "nome":  "DOTAP",
+                       "m_lot":  "6361CNA181",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-014",
+                       "nome":  "DOTAP",
+                       "m_lot":  "6361CNB181",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "",
+                       "conc_mg_ml":  "",
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-015",
+                       "nome":  "DSPC",
+                       "m_lot":  "5653CPB160",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  500,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "residuo vecchio con solvente evaporato (vial NA)"
+                   },
+                   {
+                       "id":  "LIP-016",
+                       "nome":  "DSPE-PEG-Amine",
+                       "m_lot":  "6290CJB070 / 6290CJA073",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  "",
+                       "vial":  2,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  "2 M-LOT uniti nel foglio precedente"
+                   },
+                   {
+                       "id":  "LIP-017",
+                       "nome":  "DSPE-PEG-Amine",
+                       "m_lot":  "6290CJA077",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-018",
+                       "nome":  "DSPE-PEG-Amine",
+                       "m_lot":  "6290CJB077",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-019",
+                       "nome":  "DSPE-PEG-carboxy NHS",
+                       "m_lot":  "6867PJD012",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  2,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-020",
+                       "nome":  "DSPE-PEG-Maleimide",
+                       "m_lot":  "6288CJB059",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  "new"
+                   },
+                   {
+                       "id":  "LIP-021",
+                       "nome":  "DSPE-PEG-Maleimide",
+                       "m_lot":  "6288CJD056",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  "old"
+                   },
+                   {
+                       "id":  "LIP-022",
+                       "nome":  "DSPE-PEG-Maleimide",
+                       "m_lot":  "6288CJB059",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-023",
+                       "nome":  "DSPE-PEG-Maleimide",
+                       "m_lot":  "6288CJE056",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-024",
+                       "nome":  "DSPE-methoxy(PEG2k)",
+                       "m_lot":  "A80120C/0200/4C11M",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  2,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-025",
+                       "nome":  "DSPE-PEG(2000)-Folate",
+                       "m_lot":  "6287XGG017",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  1,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  1,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-026",
+                       "nome":  "16:0 PS",
+                       "m_lot":  "5500PJD079",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  "",
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  2.5,
+                       "commenti":  "in toluene"
+                   },
+                   {
+                       "id":  "LIP-027",
+                       "nome":  "16:0 PS",
+                       "m_lot":  "5500PJD079",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  2,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-028",
+                       "nome":  "16:0 PS",
+                       "m_lot":  "5500PJC079",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-029",
+                       "nome":  "16:0 PS",
+                       "m_lot":  "5500PJB080",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-030",
+                       "nome":  "DOPG",
+                       "m_lot":  "5537CJB149",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  10,
+                       "commenti":  ""
+                   },
+                   {
+                       "id":  "LIP-031",
+                       "nome":  "EggSM",
+                       "m_lot":  "5869CNB121",
+                       "stato":  "aperto",
+                       "posizione":  "chimico",
+                       "mg_per_vial":  100,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  "chloroform"
+                   },
+                   {
+                       "id":  "LIP-032",
+                       "nome":  "EggSM",
+                       "m_lot":  "5869CNB121",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  100,
+                       "vial":  1,
+                       "forma":  "soluzione",
+                       "conc_mg_ml":  25,
+                       "commenti":  "chloroform"
+                   },
+                   {
+                       "id":  "LIP-033",
+                       "nome":  "SM",
+                       "m_lot":  "6028PJA020",
+                       "stato":  "chiuso",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  2,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   },
+                   {
+                       "id":  "LIP-034",
+                       "nome":  "SM",
+                       "m_lot":  "6028PJA018",
+                       "stato":  "aperto",
+                       "posizione":  "backup",
+                       "mg_per_vial":  25,
+                       "vial":  1,
+                       "forma":  "polvere",
+                       "conc_mg_ml":  "",
+                       "commenti":  "powder"
+                   }
+               ],
+    "lipid_catalog":  [
+                          {
+                              "nome":  "18:1 PE (DOPE)",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/850725",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  104,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "18:2 PE",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/850755",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  420,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "CHOL",
+                              "mass_fraction_3c":  23.6,
+                              "link_prodotto":  "https://avantiresearch.com/product/700000",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  52,
+                              "nota_prezzo":  "riferimento 100 mg",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "CHEMS",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  "",
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DOPA",
+                              "mass_fraction_3c":  57.3,
+                              "link_prodotto":  "https://avantiresearch.com/product/840875",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  101,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DOPC",
+                              "mass_fraction_3c":  12.5,
+                              "link_prodotto":  "https://avantiresearch.com/product/850375",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  70.7,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DOTAP",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/890890",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  215,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPC",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/850365",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  62.2,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "16:0 PS",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/840037",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  171,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "EggSM",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/860061",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  185,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "SM",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/860584",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  2020,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DOPG",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/840475",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  103,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPE-PEG-Amine",
+                              "mass_fraction_3c":  6.6,
+                              "link_prodotto":  "https://avantiresearch.com/product/880128",
+                              "link_alt":  "https://www.sigmaaldrich.com/IT/it/product/avanti/880128c",
+                              "prezzo_25mg_eur":  239,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPE-PEG-carboxy NHS",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/880138",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  374,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPE-PEG-Maleimide",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://avantiresearch.com/product/880126",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  450,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPE-PEG(2000)-Folate",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  "",
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          },
+                          {
+                              "nome":  "DSPE-methoxy(PEG2k)",
+                              "mass_fraction_3c":  0,
+                              "link_prodotto":  "https://www.avantiresearch.com/en-gb/products/product/880120-180-peg2000-pe-ammonium-salt",
+                              "link_alt":  "",
+                              "prezzo_25mg_eur":  199,
+                              "nota_prezzo":  "",
+                              "nome_completo":  "",
+                              "categorie_rischio":  [
+
+                                                    ],
+                              "note_prodotto":  "",
+                              "sds_file":  ""
+                          }
+                      ],
+    "instruments":  [
+                        {
+                            "id":  "STR-DLS",
+                            "nome":  "DLS — Zetasizer Ultra",
+                            "categoria":  "Caratterizzazione",
+                            "posizione":  "Lab 2.04 — Banco Ottico",
+                            "colore":  "#b31217",
+                            "note":  "Misura dimensione, PDI e potenziale zeta. Pulire le cuvette dopo l\u0027uso."
+                        },
+                        {
+                            "id":  "STR-MICRO",
+                            "nome":  "Microfluidica — NanoAssemblr",
+                            "categoria":  "Formulazione",
+                            "posizione":  "Lab 2.01 — Area LNP",
+                            "colore":  "#1d4ed8",
+                            "note":  "Verificare disponibilità cartridge prima della prenotazione."
+                        },
+                        {
+                            "id":  "STR-CAPPA",
+                            "nome":  "Cappa Chimica n. 2",
+                            "categoria":  "Preparazione",
+                            "posizione":  "Lab 2.02 — Parete Est",
+                            "colore":  "#b45309",
+                            "note":  "Riservata a solventi organici (cloroformio, metanolo, etanolo)."
+                        },
+                        {
+                            "id":  "STR-LIOF",
+                            "nome":  "Liofilizzatore da banco",
+                            "categoria":  "Essiccamento",
+                            "posizione":  "Lab 2.03 — Zona Fredda",
+                            "colore":  "#5b21b6",
+                            "note":  "Preraffreddare il condensatore almeno 30 minuti prima del ciclo."
+                        }
+                    ],
+    "bookings":  [
+                     {
+                         "id":  "PRN-001",
+                         "instrument_id":  "STR-DLS",
+                         "data":  "2026-12-26",
+                         "ora_inizio":  "09:30",
+                         "ora_fine":  "11:00",
+                         "utente":  "Marco Bianchi",
+                         "nota":  "Controllo PDI lotto LNP-3C."
+                     },
+                     {
+                         "id":  "PRN-002",
+                         "instrument_id":  "STR-MICRO",
+                         "data":  "2026-12-26",
+                         "ora_inizio":  "14:00",
+                         "ora_fine":  "16:30",
+                         "utente":  "Dr.ssa Elena Rossi",
+                         "nota":  "Formulazione batch comparativo 3C."
+                     },
+                     {
+                         "id":  "PRN-003",
+                         "instrument_id":  "STR-CAPPA",
+                         "data":  "2026-12-27",
+                         "ora_inizio":  "10:00",
+                         "ora_fine":  "12:00",
+                         "utente":  "Marco Bianchi",
+                         "nota":  "Preparazione stock lipidi in cloroformio."
+                     },
+                     {
+                         "id":  "PRN-004",
+                         "instrument_id":  "STR-LIOF",
+                         "data":  "2026-12-28",
+                         "ora_inizio":  "08:30",
+                         "ora_fine":  "17:00",
+                         "utente":  "Dr.ssa Elena Rossi",
+                         "nota":  "Ciclo overnight campioni liposomiali crioprotetti."
+                     }
+                 ],
+    "logs":  [
+                 {
+                     "id":  "LOG-001",
+                     "timestamp":  "2026-12-22T15:10:00.000Z",
+                     "utente":  "Dr.ssa Elena Rossi",
+                     "ruolo":  "admin",
+                     "azione":  "IMPORT_RICOGNIZIONE",
+                     "dettaglio":  "Importato inventario reale del 22/12/2026 (34 righe confermate \u0027y\u0027, escluse 10 righe \u0027n\u0027)."
+                 },
+                 {
+                     "id":  "LOG-002",
+                     "timestamp":  "2026-12-24T09:15:00.000Z",
+                     "utente":  "Marco Bianchi",
+                     "ruolo":  "member",
+                     "azione":  "NUOVA_PRENOTAZIONE",
+                     "dettaglio":  "Prenotato DLS — Zetasizer Ultra il 2026-12-26 (09:30–11:00)."
+                 },
+                 {
+                     "id":  "LOG-003",
+                     "timestamp":  "2026-12-25T16:28:00.000Z",
+                     "utente":  "Dr.ssa Elena Rossi",
+                     "ruolo":  "admin",
+                     "azione":  "NUOVA_PRENOTAZIONE",
+                     "dettaglio":  "Prenotato Microfluidica — NanoAssemblr il 2026-12-26 (14:00–16:30)."
+                 }
+             ]
+}

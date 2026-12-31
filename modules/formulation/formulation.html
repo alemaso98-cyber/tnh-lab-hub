@@ -1,0 +1,166 @@
+<!-- Tool: Calcolatore Formulazioni Lipidiche -->
+<section class="formulation-module">
+  <!-- Barra superiore preset + azioni rapide -->
+  <div class="inv-tabs-bar">
+    <div class="inv-tabs" role="tablist" aria-label="Viste calcolatore formulazioni">
+      <button type="button" class="inv-tab active" role="tab" aria-selected="true" data-fm-tab="calc" id="fm-tab-calc-btn">
+        Calcolatore
+      </button>
+      <button type="button" class="inv-tab" role="tab" aria-selected="false" data-fm-tab="catalog" id="fm-tab-catalog-btn">
+        Catalogo MW &amp; Conc.
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <button type="button" class="btn btn-secondary btn-sm" id="fm-copy-btn">
+        <span data-fm-icon="copy" aria-hidden="true" style="display:inline-flex;"></span>
+        Copia ricetta
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="fm-export-btn">
+        <span data-fm-icon="export" aria-hidden="true" style="display:inline-flex;"></span>
+        Export CSV
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="fm-save-preset-btn">
+        <span data-fm-icon="save" aria-hidden="true" style="display:inline-flex;"></span>
+        Salva preset
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 1: CALCOLATORE
+       ========================================================= -->
+  <div id="fm-panel-calc" role="tabpanel">
+    <!-- Preset rapidi + Target peso totale -->
+    <div class="card fm-controls-card">
+      <div class="card-body fm-controls-grid">
+        <div>
+          <div class="form-label" style="margin-bottom:8px;">Formulazioni preset (click per caricare)</div>
+          <div id="fm-presets-bar" class="fm-presets-bar"></div>
+        </div>
+
+        <div class="fm-target-box">
+          <label class="form-label" for="fm-total-ug">Peso totale lipidi core (µg) *</label>
+          <div class="fm-target-row">
+            <input type="number" id="fm-total-ug" class="form-control tabular fm-target-input" min="1" step="50" value="2400">
+            <span class="fm-target-unit">µg</span>
+          </div>
+          <div class="fm-quick-weights">
+            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="1000">1 mg</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="2400">2.4 mg</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="5000">5 mg</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-fm-weight="10000">10 mg</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avviso somma molare (se != 100%) -->
+    <div id="fm-ratio-alert" class="callout callout--warn fm-alert" hidden></div>
+
+    <!-- Riepilogo KPI risultati -->
+    <div class="kpi-grid fm-kpi-grid" aria-label="Totali formulazione">
+      <div class="kpi-card fm-kpi-static">
+        <span class="kpi-label">Somma molare (core)</span>
+        <span class="kpi-value" id="fm-kpi-molar">100,00%</span>
+        <span class="kpi-sub">Esclusi extra (* / **)</span>
+      </div>
+      <div class="kpi-card fm-kpi-static">
+        <span class="kpi-label">Peso totale (core + extra)</span>
+        <span class="kpi-value" id="fm-kpi-mass">0 µg</span>
+        <span class="kpi-sub" id="fm-kpi-mass-sub"></span>
+      </div>
+      <div class="kpi-card fm-kpi-static">
+        <span class="kpi-label">Moli totali</span>
+        <span class="kpi-value" id="fm-kpi-mols">0 µmol</span>
+        <span class="kpi-sub">Core + extra</span>
+      </div>
+      <div class="kpi-card fm-kpi-static fm-kpi-volume">
+        <span class="kpi-label">Volume totale da pipettare</span>
+        <span class="kpi-value kpi-value--brand" id="fm-kpi-vol">0 µL</span>
+        <span class="kpi-sub">Controlla le conc. reali (Check!)</span>
+      </div>
+    </div>
+
+    <!-- Tabella interattiva formulazione -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Composizione batch</h3>
+          <p class="text-small text-muted" style="margin-top:2px;">
+            Modifica lipide, % molare o concentrazione stock. I volumi (µL) si aggiornano istantaneamente.
+          </p>
+        </div>
+        <span class="badge badge--basso" title="Verifica sempre la concentrazione della vial che hai in mano prima di pipettare">
+          <span class="badge-dot"></span>
+          Check conc. stock!
+        </span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table fm-table">
+          <thead>
+            <tr>
+              <th>Ruolo</th>
+              <th style="min-width:215px;">Lipide</th>
+              <th>Molar ratio (%)</th>
+              <th>MW (g/mol)</th>
+              <th>Mass frac.</th>
+              <th>Massa (µg)</th>
+              <th>Moli (µmol)</th>
+              <th style="min-width:140px;">Conc. stock (mg/mL)</th>
+              <th class="fm-col-vol">Volume (µL)</th>
+            </tr>
+          </thead>
+          <tbody id="fm-tbody"></tbody>
+          <tfoot id="fm-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="table-footer fm-footnotes">
+        <span><strong>* Functionalization:</strong> non rientra nel 100% del molar ratio core.</span>
+        <span><strong>** Fluorophore:</strong> calcolato in mol% rispetto al totale dei lipidi core.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 2: CATALOGO MW & CONCENTRAZIONI DI DEFAULT
+       ========================================================= -->
+  <div id="fm-panel-catalog" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Libreria lipidi, fluorofori e funzionalizzazioni</h3>
+          <p class="text-small text-muted" style="margin-top:2px;">
+            Valori caricati dal foglio Excel. Puoi aggiungerne di nuovi o aggiornare concentrazioni/MW di default (salvati nel browser).
+          </p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary btn-sm" id="fm-cat-add-btn">
+            <span data-fm-icon="add" aria-hidden="true" style="display:inline-flex;"></span>
+            Aggiungi voce
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="fm-cat-reset-btn">
+            Ripristina default Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Nome</th>
+              <th>Conc. default (mg/mL)</th>
+              <th>MW (g/mol)</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="fm-cat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
