@@ -51,6 +51,16 @@
     });
   }
 
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      try {
+        window.lucide.createIcons();
+      } catch (err) {
+        console.warn("Impossibile aggiornare le icone Lucide:", err);
+      }
+    }
+  }
+
   function getInitials(name) {
     if (!name) return "U";
     const cleaned = name.replace(/^(Dr\.ssa|Dr\.|Dott\.ssa|Dott\.|Prof\.)\s+/i, "").trim();
@@ -106,9 +116,7 @@
         <div class="modal-header">
           <h3 id="modal-title-text">${escapeHtml(title)}</h3>
           <button type="button" class="btn-icon" data-modal-close aria-label="Chiudi">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <i data-lucide="x"></i>
           </button>
         </div>
         <div class="modal-body">${bodyHtml}</div>
@@ -116,6 +124,7 @@
       </div>
     `;
     root.hidden = false;
+    refreshIcons();
 
     root.querySelectorAll("[data-modal-close]").forEach((el) => {
       el.addEventListener("click", closeModal);
@@ -240,7 +249,7 @@
           <div>
             <label class="form-label" for="logs-search">Cerca nei log</label>
             <div class="search-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <i data-lucide="search"></i>
               <input type="search" id="logs-search" class="form-control" placeholder="Utente, azione o dettaglio...">
             </div>
           </div>
@@ -275,6 +284,7 @@
       </div>
     `;
 
+    refreshIcons();
     let allLogs = [];
 
     const tbody = container.querySelector("#logs-tbody");
@@ -498,7 +508,7 @@
     updateTopbarFavButton();
     const resolved = resolveFavoriteItem(favId);
     if (resolved) {
-      toast(added ? `${resolved.label} aggiunto a Accesso rapido 🤩` : `${resolved.label} rimosso da Accesso rapido.`);
+      toast(added ? `${resolved.label} aggiunto a Accesso rapido.` : `${resolved.label} rimosso da Accesso rapido.`);
     }
     return added;
   }
@@ -584,33 +594,120 @@
     const toolsBtn = container.querySelector("#cs-go-tools-btn");
     if (backBtn) backBtn.addEventListener("click", () => navigate("inventory"));
     if (toolsBtn) toolsBtn.addEventListener("click", () => navigate("tools"));
+    refreshIcons();
   }
 
-  function isMobileViewport() {
-    return window.innerWidth <= MOBILE_BREAKPOINT;
+  /* --------------------------- Tema & Impostazioni --------------------------- */
+
+  const THEME_GLOBAL_KEY = "tnh_lab_theme";
+  const THEME_USER_PREFIX = "tnh_lab_theme_";
+
+  function getThemeUserKey() {
+    const user = Auth.getUser();
+    if (!user) return null;
+    const ident = user.email || user.nome || "";
+    if (!ident) return null;
+    return THEME_USER_PREFIX + String(ident).toLowerCase().replace(/[^a-z0-9]+/g, "_");
   }
 
-  function closeMobileSidebar() {
+  function getCurrentTheme() {
+    const userKey = getThemeUserKey();
+    const stored = (userKey && localStorage.getItem(userKey)) || localStorage.getItem(THEME_GLOBAL_KEY);
+    return stored === "dark" ? "dark" : "light";
+  }
+
+  function applyTheme(theme, persist = true) {
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    if (persist) {
+      localStorage.setItem(THEME_GLOBAL_KEY, normalized);
+      const userKey = getThemeUserKey();
+      if (userKey) localStorage.setItem(userKey, normalized);
+    }
+  }
+
+  function openSettingsModal() {
+    const current = getCurrentTheme();
+    openModal({
+      title: "Impostazioni",
+      size: "sm",
+      bodyHtml: `
+        <div class="settings-section">
+          <div class="form-label" style="margin-bottom:8px;">Aspetto e tema</div>
+          <p class="text-small text-muted" style="margin-bottom:12px;">
+            La scelta viene salvata localmente per il tuo profilo.
+          </p>
+          <div class="theme-picker" role="radiogroup" aria-label="Seleziona tema">
+            <button type="button" class="theme-option ${current === "light" ? "active" : ""}" data-set-theme="light" role="radio" aria-checked="${current === "light"}">
+              <span class="theme-swatch theme-swatch--light" aria-hidden="true">
+                <i data-lucide="sun"></i>
+              </span>
+              <span class="theme-option-meta">
+                <strong>Chiaro</strong>
+                <span>Autunno caldo</span>
+              </span>
+            </button>
+            <button type="button" class="theme-option ${current === "dark" ? "active" : ""}" data-set-theme="dark" role="radio" aria-checked="${current === "dark"}">
+              <span class="theme-swatch theme-swatch--dark" aria-hidden="true">
+                <i data-lucide="moon"></i>
+              </span>
+              <span class="theme-option-meta">
+                <strong>Scuro</strong>
+                <span>Autunno Deep</span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="settings-section settings-section--future">
+          <div class="form-label" style="margin-bottom:4px;">Altre personalizzazioni</div>
+          <p class="text-small text-muted">Preferenze future del laboratorio verranno aggiunte qui.</p>
+        </div>
+      `,
+      footerHtml: `<button type="button" class="btn btn-primary" data-modal-close>Chiudi</button>`,
+      onOpen: (dialog) => {
+        if (!dialog) return;
+        const buttons = dialog.querySelectorAll("[data-set-theme]");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextTheme = btn.dataset.setTheme;
+            applyTheme(nextTheme, true);
+            buttons.forEach((b) => {
+              const active = b.dataset.setTheme === nextTheme;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-checked", String(active));
+            });
+            toast(`Tema impostato su ${nextTheme === "dark" ? "Scuro (Autunno Deep)" : "Chiaro (Autunno)"}.`);
+          });
+        });
+      }
+    });
+  }
+
+  /* --------------------------- Controllo sidebar unificato --------------------------- */
+
+  function setSidebarOpen(open) {
     const sidebar = document.getElementById("sidebar");
     const backdrop = document.getElementById("sidebar-backdrop");
     const toggle = document.getElementById("menu-toggle-btn");
-    sidebar.classList.remove("open");
-    backdrop.hidden = true;
-    if (isMobileViewport()) {
-      toggle.setAttribute("aria-expanded", "false");
-    }
+    if (!sidebar || !backdrop || !toggle) return;
+
+    sidebar.classList.toggle("open", open);
+    backdrop.hidden = !open;
+    document.body.classList.toggle("sidebar-modal-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function closeSidebar() {
+    setSidebarOpen(false);
+  }
+
+  function closeMobileSidebar() {
+    closeSidebar();
   }
 
   function applySavedSidebarState() {
-    const shell = document.getElementById("app-shell");
-    const toggle = document.getElementById("menu-toggle-btn");
-    const isCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
-    shell.classList.toggle("sidebar-collapsed", isCollapsed);
-    if (!isMobileViewport()) {
-      toggle.setAttribute("aria-expanded", String(!isCollapsed));
-    } else {
-      toggle.setAttribute("aria-expanded", "false");
-    }
+    // Comportamento unificato PC e mobile: parte sempre compressa ad icon-rail
+    closeSidebar();
   }
 
   async function navigate(targetId) {
@@ -665,7 +762,7 @@
     if (location.hash !== `#${mod.id}`) history.replaceState(null, "", `#${mod.id}`);
 
     // Modulo segnato come "in preparazione"
-    if (mod.status === "in_preparazione" || !mod.htmlPath || !mod.jsPath) {
+    if (mod.status === "in_preparazione" || !mod.htmlPath) {
       renderComingSoonView(container, mod);
       return;
     }
@@ -679,7 +776,9 @@
 
     try {
       const html = await fetchHtmlCached(mod.htmlPath);
-      await loadScriptOnce(mod.jsPath);
+      if (mod.jsPath) {
+        await loadScriptOnce(mod.jsPath);
+      }
       container.innerHTML = html;
 
       const controller = moduleRegistry.get(mod.id);
@@ -730,7 +829,7 @@
     const items = getFavorites().map(resolveFavoriteItem).filter(Boolean);
 
     if (items.length === 0) {
-      favListEl.innerHTML = `<p class="fav-empty-hint">Premi 🤩 su un modulo o un tool per fissarlo qui.</p>`;
+      favListEl.innerHTML = `<p class="fav-empty-hint">Premi il segnalibro su un modulo o un tool per fissarlo qui.</p>`;
       return;
     }
 
@@ -760,11 +859,13 @@
               title="Rimuovi da Accesso rapido"
               aria-label="Rimuovi ${escapeHtml(item.label)} da Accesso rapido"
               aria-pressed="true"
-            >🤩</button>
+            ><i data-lucide="bookmark"></i></button>
           </div>
         `;
       })
       .join("");
+
+    refreshIcons();
 
     favListEl.querySelectorAll("[data-fav-open]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -823,7 +924,7 @@
           title="${isFav ? "Rimuovi da Accesso rapido" : "Fissa in Accesso rapido"}"
           aria-label="Fissa ${escapeHtml(mod.navLabel)} in Accesso rapido"
           aria-pressed="${isFav}"
-        >🤩</button>
+        ><i data-lucide="bookmark"></i></button>
       </div>
     `;
   }
@@ -850,9 +951,7 @@
                 <span class="nav-icon" aria-hidden="true">${entry.icon}</span>
                 <span class="nav-label">${escapeHtml(entry.navLabel)}</span>
                 <span class="nav-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
+                  <i data-lucide="chevron-down"></i>
                 </span>
               </button>
               <div class="nav-submenu">
@@ -874,24 +973,12 @@
     navList.querySelectorAll("[data-group-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const groupId = btn.dataset.groupToggle;
-        const shell = document.getElementById("app-shell");
         const sidebar = document.getElementById("sidebar");
-        const backdrop = document.getElementById("sidebar-backdrop");
-        const menuBtn = document.getElementById("menu-toggle-btn");
         const groups = getOpenGroups();
 
-        // Se la sidebar è compressa ad icon-rail, espandila e apri il gruppo
-        const isRailDesktop = !isMobileViewport() && shell.classList.contains("sidebar-collapsed");
-        const isRailMobile = isMobileViewport() && !sidebar.classList.contains("open");
-        if (isRailDesktop) {
-          shell.classList.remove("sidebar-collapsed");
-          localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "0");
-          menuBtn.setAttribute("aria-expanded", "true");
-          groups[groupId] = true;
-        } else if (isRailMobile) {
-          sidebar.classList.add("open");
-          backdrop.hidden = false;
-          menuBtn.setAttribute("aria-expanded", "true");
+        // Se la sidebar è compressa ad icon-rail, aprila in overlay e mostra il gruppo
+        if (!sidebar.classList.contains("open")) {
+          setSidebarOpen(true);
           groups[groupId] = true;
         } else {
           groups[groupId] = !groups[groupId];
@@ -914,6 +1001,7 @@
     logsBtn.onclick = () => navigate("logs");
 
     renderFavoritesNav();
+    refreshIcons();
   }
 
   function renderEnvironmentIndicators() {
@@ -947,6 +1035,7 @@
 
     document.getElementById("admin-nav-section").hidden = !Auth.can.canViewLogs();
 
+    applyTheme(getCurrentTheme(), false);
     applySavedSidebarState();
     renderEnvironmentIndicators();
     renderSidebarNav();
@@ -1037,27 +1126,33 @@
       toast("Sessione chiusa correttamente.");
     });
 
-    // Toggle sidebar: su desktop comprime/espande in icon-rail; su mobile espande in overlay
-    const shell = document.getElementById("app-shell");
+    // Toggle sidebar unificato (PC e mobile): rail compressa <-> overlay con sfondo blurrato
     const sidebar = document.getElementById("sidebar");
     const backdrop = document.getElementById("sidebar-backdrop");
     const toggleBtn = document.getElementById("menu-toggle-btn");
 
     toggleBtn.addEventListener("click", () => {
-      if (isMobileViewport()) {
-        const open = sidebar.classList.toggle("open");
-        backdrop.hidden = !open;
-        toggleBtn.setAttribute("aria-expanded", String(open));
-      } else {
-        const collapsed = shell.classList.toggle("sidebar-collapsed");
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
-        toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      setSidebarOpen(!sidebar.classList.contains("open"));
+    });
+
+    backdrop.addEventListener("click", closeSidebar);
+
+    // Chiusura rapida con Escape quando non è aperta una modale
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebar.classList.contains("open")) {
+        const modalRoot = document.getElementById("modal-root");
+        if (modalRoot && !modalRoot.hidden) return;
+        closeSidebar();
       }
     });
 
-    backdrop.addEventListener("click", closeMobileSidebar);
+    // Pulsante rotellina Impostazioni (tema chiaro/scuro e future preferenze)
+    const settingsBtn = document.getElementById("settings-btn");
+    if (settingsBtn) {
+      settingsBtn.addEventListener("click", openSettingsModal);
+    }
 
-    // Toggle rapido 🤩 nella topbar per il modulo corrente
+    // Toggle rapido bookmark nella topbar per il modulo corrente
     const topbarFavBtn = document.getElementById("topbar-fav-btn");
     if (topbarFavBtn) {
       topbarFavBtn.addEventListener("click", () => {
@@ -1065,16 +1160,6 @@
         toggleFavorite(`module:${activeModuleId}`);
       });
     }
-
-    window.addEventListener("resize", () => {
-      if (!isMobileViewport()) {
-        sidebar.classList.remove("open");
-        backdrop.hidden = true;
-        toggleBtn.setAttribute("aria-expanded", String(!shell.classList.contains("sidebar-collapsed")));
-      } else if (!sidebar.classList.contains("open")) {
-        toggleBtn.setAttribute("aria-expanded", "false");
-      }
-    });
 
     // Supporto navigazione browser avanti/indietro
     window.addEventListener("hashchange", () => {
@@ -1087,6 +1172,8 @@
   }
 
   async function init() {
+    applyTheme(getCurrentTheme(), false);
+    refreshIcons();
     bindShellEvents();
     const user = await Auth.restoreSession();
     if (user) {
@@ -1094,6 +1181,7 @@
     } else {
       await showLoginScreen();
     }
+    refreshIcons();
   }
 
   window.App = {
@@ -1109,7 +1197,8 @@
     confirmDialog,
     isFavorite,
     toggleFavorite,
-    openToolPlaceholder
+    openToolPlaceholder,
+    refreshIcons
   };
 
   document.addEventListener("DOMContentLoaded", init);
