@@ -1,6 +1,11 @@
 (function () {
   const DATA = window.FORMULATIONS_DATA;
-  const ROLE_DEFS = [
+  if (!DATA) {
+    alert("Errore: formulations_data.js non caricato. Verifica che i 3 file siano nella stessa cartella.");
+    return;
+  }
+
+  const SLOTS = [
     { key: "charged", label: "Charged", list: "baseLipids", extra: false },
     { key: "structural1", label: "Structural Lipid", list: "baseLipids", extra: false },
     { key: "sterol", label: "Sterol", list: "baseLipids", extra: false },
@@ -11,13 +16,7 @@
   ];
 
   const state = {
-    rows: ROLE_DEFS.map(def => ({
-      ...def,
-      name: "n/s",
-      ratio: 0,
-      mw: 0,
-      conc: ""
-    })),
+    cols: SLOTS.map(s => ({ ...s, name: "n/s", ratio: 0, mw: 0, conc: "" })),
     lastComputed: []
   };
 
@@ -27,20 +26,17 @@
     recipeName: document.getElementById("recipeName"),
     userName: document.getElementById("userName"),
     totalWeight: document.getElementById("totalWeight"),
+    refUmol: document.getElementById("refUmol"),
     toggleNoteBtn: document.getElementById("toggleNoteBtn"),
     notePanel: document.getElementById("notePanel"),
     quickNote: document.getElementById("quickNote"),
     exportCsvBtn: document.getElementById("exportCsvBtn"),
-    kpiRatio: document.getElementById("kpiRatio"),
-    kpiMols: document.getElementById("kpiMols"),
-    kpiMass: document.getElementById("kpiMass"),
-    kpiVol: document.getElementById("kpiVol"),
-    ratioStatus: document.getElementById("ratioStatus")
+    ratioStatus: document.getElementById("ratioStatus"),
+    themeToggleBtn: document.getElementById("themeToggleBtn")
   };
 
-  function fmt(val, dec = 2) {
-    if (!Number.isFinite(val)) return "—";
-    return val.toFixed(dec);
+  function fmt(v, dec = 2) {
+    return Number.isFinite(v) ? v.toFixed(dec) : "—";
   }
 
   function findItem(listKey, name) {
@@ -48,137 +44,169 @@
   }
 
   function renderPresets() {
-    Object.keys(DATA.presets).forEach(presetKey => {
+    Object.keys(DATA.presets).forEach(key => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-sm";
-      btn.textContent = presetKey;
-      if (DATA.presets[presetKey].note) {
-        btn.title = DATA.presets[presetKey].note;
-      }
-      btn.addEventListener("click", () => applyPreset(presetKey));
+      btn.textContent = key;
+      if (DATA.presets[key].note) btn.title = DATA.presets[key].note;
+      btn.addEventListener("click", () => applyPreset(key));
       els.presetBar.appendChild(btn);
     });
   }
 
-  function applyPreset(presetKey) {
-    const preset = DATA.presets[presetKey];
+  function applyPreset(key) {
+    const preset = DATA.presets[key];
     if (!preset) return;
-    els.recipeName.value = presetKey;
-    preset.slots.forEach((slot, idx) => {
+    els.recipeName.value = key;
+    preset.slots.forEach((slot, i) => {
       const item = findItem("baseLipids", slot.name);
-      state.rows[idx].name = item.name;
-      state.rows[idx].ratio = slot.ratio;
-      state.rows[idx].mw = item.mw;
-      state.rows[idx].conc = item.conc === null ? "" : String(item.conc);
+      state.cols[i].name = item.name;
+      state.cols[i].ratio = slot.ratio;
+      state.cols[i].mw = item.mw;
+      state.cols[i].conc = item.conc === null ? "" : String(item.conc);
     });
     renderTable();
     recompute();
   }
 
-  function renderTable() {
-    els.body.innerHTML = "";
-    state.rows.forEach((row, idx) => {
-      const tr = document.createElement("tr");
-      if (row.extra) tr.className = "extra-row";
-
-      const options = DATA[row.list]
-        .map(item => `<option value="${item.name}" ${item.name === row.name ? "selected" : ""}>${item.name}</option>`)
+  function buildSelectRow() {
+    const cells = state.cols.map((c, i) => {
+      const opts = DATA[c.list]
+        .map(it => `<option value="${it.name}" ${it.name === c.name ? "selected" : ""}>${it.name}</option>`)
         .join("");
+      return `<td class="${c.extra ? "col-extra" : ""}"><select data-idx="${i}" data-field="name">${opts}</select></td>`;
+    }).join("");
+    return `<tr><td class="row-label">Lipide / Componente</td>${cells}<td class="col-total">—</td></tr>`;
+  }
 
-      tr.innerHTML = `
-        <td><span class="role-tag ${row.extra ? "role-extra" : ""}">${row.label}</span></td>
-        <td><select data-idx="${idx}" data-field="name" style="width:100%; min-width:190px;">${options}</select></td>
-        <td><input data-idx="${idx}" data-field="ratio" type="number" step="any" min="0" value="${row.ratio}" style="width:92px;" /></td>
-        <td class="num" id="mw-${idx}">${row.mw > 0 ? fmt(row.mw, 3) : "—"}</td>
-        <td><input data-idx="${idx}" data-field="conc" type="number" step="any" min="0" value="${row.conc}" placeholder="mg/mL" style="width:105px;" /></td>
-        <td class="num" id="mass-${idx}">0.00</td>
-        <td class="num" id="mols-${idx}">0.0000</td>
-        <td class="num" id="vol-${idx}"><strong>0.00</strong></td>
-      `;
-      els.body.appendChild(tr);
-    });
+  function buildRatioRow() {
+    const cells = state.cols.map((c, i) =>
+      `<td class="${c.extra ? "col-extra" : ""}"><input type="number" step="any" min="0" data-idx="${i}" data-field="ratio" value="${c.ratio}" /></td>`
+    ).join("");
+    return `<tr><td class="row-label">molar ratio</td>${cells}<td class="col-total" id="tot-ratio">0</td></tr>`;
+  }
+
+  function buildMwRow() {
+    const cells = state.cols.map((c, i) =>
+      `<td class="${c.extra ? "col-extra" : ""}" id="mw-${i}">${c.mw > 0 ? fmt(c.mw, 3) : "0"}</td>`
+    ).join("");
+    return `<tr class="step-row"><td class="row-label">molecular weight (g/mol)</td>${cells}<td class="col-total">—</td></tr>`;
+  }
+
+  function buildConcRow() {
+    const cells = state.cols.map((c, i) =>
+      `<td class="${c.extra ? "col-extra" : ""}"><input type="number" step="any" min="0" data-idx="${i}" data-field="conc" value="${c.conc}" placeholder="mg/mL" /></td>`
+    ).join("");
+    return `<tr><td class="row-label">concentration (mg/mL)<span class="formula-hint">editabile al volo</span></td>${cells}<td class="col-total">—</td></tr>`;
+  }
+
+  function buildCalcRow(idPrefix, label, hint, cls, totalId) {
+    const cells = state.cols.map((c, i) =>
+      `<td class="val ${c.extra ? "col-extra" : ""}" id="${idPrefix}-${i}">—</td>`
+    ).join("");
+    return `<tr class="${cls}"><td class="row-label">${label}<span class="formula-hint">${hint}</span></td>${cells}<td class="col-total" id="${totalId}">—</td></tr>`;
+  }
+
+  function renderTable() {
+    const refVal = parseFloat(els.refUmol.value) || 100;
+    els.body.innerHTML = [
+      buildSelectRow(),
+      buildRatioRow(),
+      buildMwRow(),
+      `<tr class="divider-row"><td colspan="9" id="ref-banner">Let's imagine to have ${refVal} µmol (calcolo intermedio esposto)</td></tr>`,
+      buildCalcRow("ref-umol", "µmol (teorici)", "ratio × base teorica", "step-row", "tot-ref-umol"),
+      buildCalcRow("ref-mass", "mass (µg) teorica", "µmol × MW", "step-row", "tot-ref-mass"),
+      buildCalcRow("mass-frac", "mass fraction", "mass_i / TOT mass base", "step-row", "tot-mass-frac"),
+      buildCalcRow("final-mass", "mass (µg)", "Total Weight × mass fraction", "highlight-row", "tot-final-mass"),
+      buildCalcRow("final-mols", "mols (µmol)", "mass (µg) / MW", "step-row", "tot-final-mols"),
+      buildConcRow(),
+      buildCalcRow("vol", "volume (µL)", "mass (µg) / conc (mg/mL)", "vol-row", "tot-vol")
+    ].join("");
 
     els.body.querySelectorAll("select, input").forEach(ctrl => {
-      ctrl.addEventListener("input", handleFieldChange);
-      ctrl.addEventListener("change", handleFieldChange);
+      ctrl.addEventListener("input", handleChange);
+      ctrl.addEventListener("change", handleChange);
     });
   }
 
-  function handleFieldChange(e) {
-    const idx = Number(e.target.dataset.idx);
+  function handleChange(e) {
+    const i = Number(e.target.dataset.idx);
     const field = e.target.dataset.field;
-    const row = state.rows[idx];
+    const col = state.cols[i];
 
     if (field === "name") {
-      const item = findItem(row.list, e.target.value);
-      row.name = item.name;
-      row.mw = item.mw;
-      row.conc = item.conc === null ? "" : String(item.conc);
+      const item = findItem(col.list, e.target.value);
+      col.name = item.name;
+      col.mw = item.mw;
+      col.conc = item.conc === null ? "" : String(item.conc);
       renderTable();
     } else if (field === "ratio") {
-      row.ratio = parseFloat(e.target.value) || 0;
+      col.ratio = parseFloat(e.target.value) || 0;
     } else if (field === "conc") {
-      row.conc = e.target.value;
+      col.conc = e.target.value;
     }
     recompute();
   }
 
   function recompute() {
     const totalWeight = Math.max(0, parseFloat(els.totalWeight.value) || 0);
-    const baseRows = state.rows.filter(r => !r.extra);
+    const refUmolBase = Math.max(1, parseFloat(els.refUmol.value) || 100);
 
-    const sumRatioBase = baseRows.reduce((acc, r) => acc + (r.ratio > 0 ? r.ratio : 0), 0);
-    const sumWeightedMW = baseRows.reduce((acc, r) => acc + (r.mw > 0 ? r.ratio * r.mw : 0), 0);
+    const banner = document.getElementById("ref-banner");
+    if (banner) banner.textContent = `Let's imagine to have ${refUmolBase} µmol (calcolo intermedio esposto)`;
 
-    let totalBaseMols = 0;
-    let totalBaseMass = 0;
-    let totalVol = 0;
+    const baseCols = state.cols.filter(c => !c.extra);
+    const sumRatioBase = baseCols.reduce((a, c) => a + (c.ratio > 0 ? c.ratio : 0), 0);
 
-    const computed = state.rows.map((r, idx) => {
-      let mass = 0;
-      let mols = 0;
-      let vol = 0;
-      const concNum = parseFloat(r.conc);
+    // Passo 1: calcoli teorici su base refUmolBase (come nell'Excel)
+    const refUmols = state.cols.map(c => (c.ratio > 0 ? c.ratio * refUmolBase : 0));
+    const refMasses = state.cols.map((c, i) => (c.mw > 0 ? refUmols[i] * c.mw : 0));
 
-      if (!r.extra && sumWeightedMW > 0 && r.mw > 0 && r.ratio > 0) {
-        const massFraction = (r.ratio * r.mw) / sumWeightedMW;
-        mass = totalWeight * massFraction;
-        mols = mass / r.mw;
-        totalBaseMols += mols;
-        totalBaseMass += mass;
+    const totRefUmolBase = refUmols.reduce((a, v, i) => a + (!state.cols[i].extra ? v : 0), 0);
+    const totRefMassBase = refMasses.reduce((a, v, i) => a + (!state.cols[i].extra ? v : 0), 0);
+
+    let totFinalMassBase = 0;
+    let totFinalMolsBase = 0;
+    let totVolAll = 0;
+
+    const computed = state.cols.map((c, i) => {
+      const massFrac = (totRefMassBase > 0 && refMasses[i] > 0) ? (refMasses[i] / totRefMassBase) : 0;
+      const finalMass = massFrac * totalWeight;
+      const finalMols = (c.mw > 0 && finalMass > 0) ? (finalMass / c.mw) : 0;
+      const concNum = parseFloat(c.conc);
+      const vol = (finalMass > 0 && concNum > 0) ? (finalMass / concNum) : 0;
+
+      if (!c.extra) {
+        totFinalMassBase += finalMass;
+        totFinalMolsBase += finalMols;
       }
+      totVolAll += vol;
 
-      if (r.extra && r.mw > 0 && r.ratio > 0 && totalBaseMols > 0) {
-        // Funzionalizzazione e fluoroforo calcolati rispetto al totale moli base
-        const refMols = sumRatioBase > 0 ? (totalBaseMols / sumRatioBase) : totalBaseMols;
-        mols = r.key === "fluor" ? (totalBaseMols * r.ratio) : (refMols * r.ratio);
-        mass = mols * r.mw;
-      }
+      document.getElementById(`ref-umol-${i}`).textContent = refUmols[i] > 0 ? fmt(refUmols[i], 2) : "0";
+      document.getElementById(`ref-mass-${i}`).textContent = refMasses[i] > 0 ? fmt(refMasses[i], 2) : "0";
+      document.getElementById(`mass-frac-${i}`).textContent = massFrac > 0 ? fmt(massFrac, 6) : "0";
+      document.getElementById(`final-mass-${i}`).textContent = finalMass > 0 ? fmt(finalMass, 2) : "0";
+      document.getElementById(`final-mols-${i}`).textContent = finalMols > 0 ? fmt(finalMols, 4) : "0";
+      document.getElementById(`vol-${i}`).textContent = vol > 0 ? fmt(vol, 2) : "—";
 
-      if (mass > 0 && concNum > 0) {
-        vol = mass / concNum;
-        totalVol += vol;
-      }
-
-      document.getElementById(`mass-${idx}`).textContent = mass > 0 ? fmt(mass, 2) : "—";
-      document.getElementById(`mols-${idx}`).textContent = mols > 0 ? fmt(mols, 4) : "—";
-      document.getElementById(`vol-${idx}`).innerHTML = vol > 0 ? `<strong>${fmt(vol, 2)}</strong>` : "—";
-
-      return { ...r, mass, mols, vol };
+      return { ...c, refUmol: refUmols[i], refMass: refMasses[i], massFrac, finalMass, finalMols, vol };
     });
 
     state.lastComputed = computed;
-    els.kpiRatio.textContent = fmt(sumRatioBase, 4);
-    els.kpiMols.textContent = fmt(totalBaseMols, 4);
-    els.kpiMass.textContent = fmt(totalBaseMass, 2);
-    els.kpiVol.textContent = fmt(totalVol, 2);
+    document.getElementById("tot-ratio").textContent = fmt(sumRatioBase, 4);
+    document.getElementById("tot-ref-umol").textContent = fmt(totRefUmolBase, 2);
+    document.getElementById("tot-ref-mass").textContent = fmt(totRefMassBase, 2);
+    document.getElementById("tot-mass-frac").textContent = totRefMassBase > 0 ? "1.000000" : "0";
+    document.getElementById("tot-final-mass").textContent = fmt(totFinalMassBase, 2);
+    document.getElementById("tot-final-mols").textContent = fmt(totFinalMolsBase, 4);
+    document.getElementById("tot-vol").textContent = fmt(totVolAll, 2);
 
     const diff = Math.abs(sumRatioBase - 1);
     if (diff > 0.0005) {
-      els.ratioStatus.innerHTML = `<span class="warn-pill"><i data-lucide="alert-triangle"></i> Somma molare ≠ 1.00 (${fmt(sumRatioBase, 4)})</span>`;
+      els.ratioStatus.innerHTML = `<span class="warn-pill"><i data-lucide="alert-triangle"></i> Somma molare base ≠ 1.00 (${fmt(sumRatioBase, 4)})</span>`;
     } else {
-      els.ratioStatus.innerHTML = `<span class="badge-safe"><i data-lucide="check-circle-2"></i> Somma molare corretta (1.00)</span>`;
+      els.ratioStatus.innerHTML = `<span class="badge-safe"><i data-lucide="check-circle-2"></i> Somma molare base = 1.00</span>`;
     }
     if (window.lucide) lucide.createIcons();
   }
@@ -190,36 +218,34 @@
     const user = (els.userName.value || "Non specificato").trim();
     const recipe = (els.recipeName.value || "Custom").trim();
     const note = (els.quickNote.value || "").replace(/\r?\n/g, " ").trim();
-    const totalWeight = els.totalWeight.value || "0";
-
     const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
     const lines = [
       ["Data", `${dateStr} ${timeStr}`],
       ["Utente", user],
       ["Formulazione", recipe],
-      ["Total Lipid Weight (ug)", totalWeight],
+      ["Total Lipid Weight (ug)", els.totalWeight.value || "0"],
+      ["Base teorica (umol)", els.refUmol.value || "100"],
       ["Nota rapida", note],
       [],
-      ["Ruolo", "Lipide", "Molar ratio", "MW (g/mol)", "Conc. stock (mg/mL)", "Mass (ug)", "Mols (umol)", "Volume (uL)"]
+      ["Ruolo", "Lipide", "Molar ratio", "MW (g/mol)", "Mass fraction", "Mass (ug)", "Mols (umol)", "Conc (mg/mL)", "Volume (uL)"]
     ];
 
-    state.lastComputed.forEach(r => {
-      if (r.name === "n/s" && r.ratio === 0) return;
+    state.lastComputed.forEach(c => {
+      if (c.name === "n/s" && c.ratio === 0) return;
       lines.push([
-        r.label,
-        r.name,
-        r.ratio,
-        r.mw > 0 ? r.mw.toFixed(3) : "",
-        r.conc,
-        r.mass > 0 ? r.mass.toFixed(2) : "",
-        r.mols > 0 ? r.mols.toFixed(4) : "",
-        r.vol > 0 ? r.vol.toFixed(2) : ""
+        c.label, c.name, c.ratio,
+        c.mw > 0 ? c.mw.toFixed(3) : "",
+        c.massFrac > 0 ? c.massFrac.toFixed(6) : "",
+        c.finalMass > 0 ? c.finalMass.toFixed(2) : "",
+        c.finalMols > 0 ? c.finalMols.toFixed(4) : "",
+        c.conc,
+        c.vol > 0 ? c.vol.toFixed(2) : ""
       ]);
     });
 
-    const csvContent = "\uFEFF" + lines.map(row => row.map(esc).join(";")).join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const csv = "\uFEFF" + lines.map(r => r.map(esc).join(";")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -228,13 +254,28 @@
     URL.revokeObjectURL(url);
   }
 
-  // Eventi UI
+  function applyTheme(theme) {
+    if (theme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      els.themeToggleBtn.innerHTML = `<i data-lucide="sun"></i> Chiaro`;
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      els.themeToggleBtn.innerHTML = `<i data-lucide="moon"></i> Scuro`;
+    }
+    localStorage.setItem("tnh_theme", theme);
+    if (window.lucide) lucide.createIcons();
+  }
+
   els.totalWeight.addEventListener("input", recompute);
+  els.refUmol.addEventListener("input", recompute);
   els.toggleNoteBtn.addEventListener("click", () => els.notePanel.classList.toggle("open"));
   els.exportCsvBtn.addEventListener("click", exportCsv);
+  els.themeToggleBtn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+  });
 
-  // Avvio
+  applyTheme(localStorage.getItem("tnh_theme") || "light");
   renderPresets();
   applyPreset("3C+");
-  if (window.lucide) lucide.createIcons();
 })();

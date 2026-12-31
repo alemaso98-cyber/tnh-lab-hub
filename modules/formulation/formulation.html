@@ -14,109 +14,200 @@
       --text-muted: #766661;
       --primary: #7C2229;
       --primary-hover: #5E181E;
+
+      /* Palette tabella stile Excel adattata ad Autunno Deep (Chiaro) */
+      --hdr-base: #EFE6DC;
+      --hdr-base-text: #2B211F;
+      --hdr-extra: #F4E9E1;
+      --hdr-extra-text: #8F4B2A;
+      --hdr-total: #E6DDD3;
+      --row-step: #FBF8F4;
+      --row-highlight: #F6ECD4;
+      --row-highlight-text: #6E4F0E;
+      --row-vol: #E4ECE6;
+      --row-vol-text: #274A34;
+
       --ok-bg: #E4ECE6;
       --ok-text: #355E44;
       --warn-bg: #F6ECD4;
       --warn-text: #8A6518;
-      --extra-bg: #F4E9E1;
-      --extra-text: #8F4B2A;
     }
+
+    [data-theme="dark"] {
+      --bg: #181312;
+      --surface: #221B1A;
+      --border: #382D2B;
+      --text: #F2EAE4;
+      --text-muted: #B3A39C;
+      --primary: #B84A52;
+      --primary-hover: #CE636B;
+
+      /* Palette tabella stile Excel adattata ad Autunno Deep (Scuro) */
+      --hdr-base: #2E2422;
+      --hdr-base-text: #F2EAE4;
+      --hdr-extra: #36231B;
+      --hdr-extra-text: #E2A282;
+      --hdr-total: #382D2B;
+      --row-step: #1D1716;
+      --row-highlight: #332A16;
+      --row-highlight-text: #E6C373;
+      --row-vol: #1F3025;
+      --row-vol-text: #95C2A3;
+
+      --ok-bg: #1F3025;
+      --ok-text: #95C2A3;
+      --warn-bg: #332A16;
+      --warn-text: #E6C373;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px;
+      padding: 20px;
+      transition: background 0.2s, color 0.2s;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 16px;
     }
-    h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
-    .subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: 0.9rem; }
-    .badge-safe {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--ok-bg); color: var(--ok-text);
-      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-    }
+    h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 8px; }
+    .subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: 0.88rem; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 16px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.74rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
     input, select, textarea {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      background: #fff;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+      background: var(--surface);
       color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(124, 34, 41, 0.25); border-color: var(--primary); }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(124, 34, 41, 0.28);
+      border-color: var(--primary);
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
     .btn {
       display: inline-flex; align-items: center; gap: 6px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
     }
-    .btn:hover { background: var(--bg); }
+    .btn:hover { background: var(--hdr-base); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.88rem; }
-    th { font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.03em; }
-    tr.extra-row td { background: rgba(244, 233, 225, 0.35); }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .role-tag { font-weight: 600; font-size: 0.82rem; }
-    .role-extra { color: var(--extra-text); }
-    .status-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    .badge-safe {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--ok-bg); color: var(--ok-text);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
     }
     .warn-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--warn-bg); color: var(--warn-text);
-      padding: 5px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
     }
-    .note-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table.excel-table {
+      width: 100%; border-collapse: collapse; min-width: 1080px;
+      font-size: 0.83rem;
+    }
+    table.excel-table th, table.excel-table td {
+      border: 1px solid var(--border);
+      padding: 8px 7px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.excel-table th.row-label, table.excel-table td.row-label {
+      text-align: left;
+      font-weight: 700;
+      background: var(--hdr-base);
+      color: var(--hdr-base-text);
+      white-space: nowrap;
+      width: 205px;
+    }
+    th.grp-base { background: var(--hdr-base); color: var(--hdr-base-text); font-weight: 700; }
+    th.grp-extra { background: var(--hdr-extra); color: var(--hdr-extra-text); font-weight: 700; }
+    th.grp-total { background: var(--hdr-total); color: var(--hdr-base-text); font-weight: 700; }
+    td.col-extra { background: rgba(244, 233, 225, 0.18); }
+    [data-theme="dark"] td.col-extra { background: rgba(54, 35, 27, 0.35); }
+    td.col-total { font-weight: 700; background: var(--row-step); }
+    tr.divider-row td {
+      background: var(--hdr-base);
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.8rem;
+      padding: 5px;
+      text-align: center;
+    }
+    tr.step-row td.val { background: var(--row-step); font-variant-numeric: tabular-nums; }
+    tr.highlight-row td {
+      background: var(--row-highlight);
+      color: var(--row-highlight-text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    tr.vol-row td {
+      background: var(--row-vol);
+      color: var(--row-vol-text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.excel-table select, table.excel-table input[type="number"] {
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 0.81rem;
+      text-align: center;
+    }
+    .formula-hint {
+      display: block; font-size: 0.7rem; font-weight: 400; color: var(--text-muted); margin-top: 2px;
+    }
+    .footnotes {
+      margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+    .note-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .note-panel.open { display: block; }
-    .note-panel textarea { width: 100%; min-height: 74px; resize: vertical; }
-    .kpis { display: flex; flex-wrap: wrap; gap: 18px; }
-    .kpi span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
-    .kpi strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-    i[data-lucide] { width: 16px; height: 16px; }
-    @media (max-width: 640px) { body { padding: 12px; } }
+    .note-panel textarea { width: 100%; min-height: 70px; resize: vertical; }
+    i[data-lucide] { width: 15px; height: 15px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1><i data-lucide="flask-conical"></i> Calcolatore Formulazioni Lipidiche</h1>
-        <p class="subtitle">Modalità ricerca isolata: le modifiche di rapporto molare o concentrazione stock non alterano l'inventario.</p>
+        <h1><i data-lucide="flask-conical"></i> Lipid Formulation Calculations</h1>
+        <p class="subtitle">Layout orizzontale con tutti i passaggi di calcolo esposti · Completamente isolato dall'inventario</p>
       </div>
       <div class="row" style="gap: 8px;">
-        <span class="badge-safe"><i data-lucide="shield-check"></i> Solo lettura / Offline-safe</span>
-        <a href="../../index.html" class="btn btn-sm" style="text-decoration:none;"><i data-lucide="arrow-left"></i> Torna all'Hub</a>
+        <button id="themeToggleBtn" class="btn btn-sm" type="button"><i data-lucide="moon"></i> Tema</button>
+        <a href="../../index.html" class="btn btn-sm"><i data-lucide="arrow-left"></i> Hub</a>
       </div>
     </header>
 
@@ -124,16 +215,20 @@
       <div class="row" style="justify-content: space-between;">
         <div class="row">
           <div class="field">
-            <label for="recipeName">Nome formulazione</label>
-            <input id="recipeName" type="text" value="3C+" placeholder="Es. 3C+, Lotto #12..." />
+            <label for="recipeName">Formulazione</label>
+            <input id="recipeName" type="text" value="3C+" style="width:150px;" />
           </div>
           <div class="field">
             <label for="userName">Utente</label>
-            <input id="userName" type="text" placeholder="Il tuo nome" />
+            <input id="userName" type="text" placeholder="Il tuo nome" style="width:150px;" />
           </div>
           <div class="field">
             <label for="totalWeight">Total Lipid Weight (µg)</label>
-            <input id="totalWeight" type="number" step="any" min="0" value="2400" style="width: 160px;" />
+            <input id="totalWeight" type="number" step="any" min="0" value="2400" style="width:155px;" />
+          </div>
+          <div class="field">
+            <label for="refUmol">Base teorica (µmol)</label>
+            <input id="refUmol" type="number" step="any" min="1" value="100" style="width:120px;" title="Riga 'Let's imagine to have 100 umol' dell'Excel" />
           </div>
         </div>
         <div class="row" style="gap: 8px;">
@@ -143,7 +238,7 @@
       </div>
 
       <div class="presets" id="presetBar">
-        <span style="font-size:0.8rem; color:var(--text-muted); align-self:center; font-weight:600;">Preset:</span>
+        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Preset:</span>
       </div>
 
       <div id="notePanel" class="note-panel">
@@ -156,36 +251,39 @@
 
     <div class="card">
       <div class="table-wrap">
-        <table>
+        <table class="excel-table" id="excelTable">
           <thead>
             <tr>
-              <th style="width:155px;">Ruolo</th>
-              <th>Lipide / Extra</th>
-              <th style="width:110px;">Molar ratio</th>
-              <th class="num" style="width:105px;">MW (g/mol)</th>
-              <th style="width:130px;">Conc. stock (mg/mL)</th>
-              <th class="num" style="width:105px;">Mass (µg)</th>
-              <th class="num" style="width:105px;">Mols (µmol)</th>
-              <th class="num" style="width:115px;">Volume (µL)</th>
+              <th rowspan="2" class="row-label">Parametro / Formula</th>
+              <th colspan="5" class="grp-base">Formulation Lipids</th>
+              <th colspan="2" class="grp-extra">Extra Lipids (Fuori inventario)</th>
+              <th rowspan="2" class="grp-total" style="width:110px;">TOTALE</th>
+            </tr>
+            <tr>
+              <th class="grp-base">Charged</th>
+              <th class="grp-base">Structural Lipid</th>
+              <th class="grp-base">Sterol</th>
+              <th class="grp-base">Structural Lipid 2</th>
+              <th class="grp-base">PEG lipid</th>
+              <th class="grp-extra">Functionalization *</th>
+              <th class="grp-extra">Fluorophore **</th>
             </tr>
           </thead>
           <tbody id="calcBody"></tbody>
         </table>
       </div>
 
-      <div class="status-bar">
-        <div class="kpis">
-          <div class="kpi"><span>Somma ratio base</span><strong id="kpiRatio">0</strong></div>
-          <div class="kpi"><span>Totale moli base (µmol)</span><strong id="kpiMols">0</strong></div>
-          <div class="kpi"><span>Totale massa base (µg)</span><strong id="kpiMass">0</strong></div>
-          <div class="kpi"><span>Volume totale stimato (µL)</span><strong id="kpiVol">0</strong></div>
+      <div class="footnotes">
+        <div>
+          <div><strong>* Functionalization:</strong> non entra nella somma del rapporto molare base (calcolata sulle moli totali base).</div>
+          <div><strong>** Fluorophore:</strong> calcolato in base al <code>mol%</code> sulla quantità totale di lipidi usati nella formulazione.</div>
         </div>
         <div id="ratioStatus"></div>
       </div>
     </div>
   </div>
 
-  <script src="formulations_data.js"></script>
-  <script src="formulations.js"></script>
+  <script src="formulation_data.js"></script>
+  <script src="formulation.js"></script>
 </body>
 </html>
