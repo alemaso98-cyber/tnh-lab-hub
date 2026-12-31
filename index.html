@@ -10,6 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("tnh_lab_theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- =========================================================
@@ -39,10 +47,7 @@
             required
           >
           <button type="button" id="toggle-token-btn" class="btn-icon-inline" title="Mostra o nascondi chiave" aria-label="Mostra o nascondi chiave">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
+            <i data-lucide="eye"></i>
           </button>
         </div>
 
@@ -82,20 +87,16 @@
           </div>
         </div>
         <button type="button" id="menu-toggle-btn" class="sidebar-toggle-btn" title="Comprimi o espandi menu laterale" aria-label="Comprimi o espandi menu laterale" aria-expanded="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="6" x2="20" y2="6"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="18" x2="20" y2="18"/>
-          </svg>
+          <i data-lucide="menu"></i>
         </button>
       </div>
 
       <nav id="sidebar-nav" class="sidebar-nav">
-        <!-- Accesso rapido / Favorite Tools (personalizzabile per utente con 🤩) -->
+        <!-- Accesso rapido / Favorite Tools (personalizzabile per utente) -->
         <div id="favorites-nav-section" class="nav-section-favorites">
           <div class="nav-section-label">
-            <span class="fav-section-emoji" aria-hidden="true">🤩</span>
-            Accesso rapido
+            <span class="fav-section-icon" aria-hidden="true"><i data-lucide="bookmark"></i></span>
+            <span class="nav-label">Accesso rapido</span>
           </div>
           <div id="favorites-nav-list" class="nav-list">
             <!-- Popolato dinamicamente da js/app.js -->
@@ -107,18 +108,19 @@
           <div id="module-nav-list" class="nav-list">
             <!-- Popolato dinamicamente da js/app.js in base a CONFIG.MODULES -->
           </div>
+          <a href="./modules/formulation/formulation.html" class="nav-item" title="Formulazioni Lipidiche" aria-label="Formulazioni Lipidiche" style="text-decoration: none;" target="_blank" rel="noopener noreferrer">
+            <span class="nav-icon" aria-hidden="true">
+              <i data-lucide="flask-conical"></i>
+            </span>
+            <span class="nav-label">Formulazioni Lipidiche</span>
+          </a>
         </div>
 
         <div id="admin-nav-section" class="nav-section-admin" hidden>
           <div class="nav-section-label">Amministrazione</div>
           <button type="button" class="nav-item" id="nav-logs-btn" data-view="logs" title="Log attività" aria-label="Log attività">
             <span class="nav-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
-                <path d="M14 2v6h6"/>
-                <path d="M8 13h8"/>
-                <path d="M8 17h5"/>
-              </svg>
+              <i data-lucide="file-text"></i>
             </span>
             <span class="nav-label">Log attività</span>
           </button>
@@ -137,11 +139,7 @@
           </div>
         </div>
         <button type="button" id="logout-btn" class="btn btn-ghost btn-block logout-btn" title="Esci" aria-label="Esci">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
+          <i data-lucide="log-out" aria-hidden="true"></i>
           <span class="nav-label">Esci</span>
         </button>
       </div>
@@ -158,10 +156,13 @@
         </div>
         <div class="topbar-right">
           <button type="button" id="topbar-fav-btn" class="fav-topbar-btn" title="Aggiungi o rimuovi da Accesso rapido" hidden>
-            <span class="fav-emoji" aria-hidden="true">🤩</span>
+            <span class="fav-icon" aria-hidden="true"><i data-lucide="bookmark"></i></span>
             <span id="topbar-fav-label">Aggiungi ai rapidi</span>
           </button>
           <span id="topbar-mode-pill" class="mode-pill" title="Origine dati attiva">Mock Locale</span>
+          <button type="button" id="settings-btn" class="btn-icon settings-btn" title="Impostazioni" aria-label="Impostazioni">
+            <i data-lucide="settings"></i>
+          </button>
         </div>
       </header>
 
@@ -178,6 +179,9 @@
   <!-- Contenitore globale per modali e notifiche toast -->
   <div id="modal-root" class="modal-root" hidden></div>
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Script applicativi in ordine di dipendenza (nessun bundler necessario) -->
   <script src="./js/config.js"></script>
