@@ -207,7 +207,8 @@
       </div>
       <div class="row" style="gap: 8px;">
         <button id="themeToggleBtn" class="btn btn-sm" type="button"><i data-lucide="moon"></i> Tema</button>
-        <a href="../../index.html" class="btn btn-sm"><i data-lucide="arrow-left"></i> Hub</a>
+        <a id="backToHubBtn" href="../../index.html" class="btn btn-sm"><i data-lucide="arrow-left"></i> Hub</a>
+        
       </div>
     </header>
 
@@ -285,5 +286,11 @@
 
   <script src="formulations_data.js"></script>
   <script src="formulation.js"></script>
+  <script>
+    if (window.self !== window.top) {
+      const hubBtn = document.getElementById("backToHubBtn");
+      if (hubBtn) hubBtn.style.display = "none";
+    }
+</script>
 </body>
 </html>
