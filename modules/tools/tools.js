@@ -28,7 +28,7 @@
         <ol style="margin:0 0 14px 18px;padding:0;font-size:13px;line-height:1.75;">
           <li>Salva i file del tool in una sottocartella di <code>modules/tools/&lt;nome-tool&gt;/</code>.</li>
           <li>Apri <code>js/config.js</code> e aggiungi un oggetto all'array <code>CONFIG.TOOLS</code>.</li>
-          <li>Gli utenti potranno fissarlo nella sidebar con il pulsante 🤩.</li>
+          <li>Gli utenti potranno fissarlo nella sidebar con il segnalibro.</li>
         </ol>
         <pre class="code-block">${App.escapeHtml(snippet)}</pre>
       `,
@@ -59,7 +59,7 @@
                   title="${isFav ? "Rimuovi da Accesso rapido" : "Fissa in Accesso rapido"}"
                   aria-label="${isFav ? "Rimuovi da Accesso rapido" : "Fissa in Accesso rapido"}"
                   aria-pressed="${isFav}"
-                >🤩</button>
+                ><i data-lucide="bookmark"></i></button>
                 <span class="badge ${isReady ? "badge--ok" : "badge--basso"}">
                   <span class="badge-dot"></span>
                   ${isReady ? "Attivo" : "In preparazione"}
@@ -82,7 +82,7 @@
                 isReady && tool.moduleId
                   ? `<button type="button" class="btn btn-primary btn-sm" data-tool-open-mod="${App.escapeHtml(tool.moduleId)}">Apri tool</button>`
                   : isReady
-                    ? `<a href="${App.escapeHtml(tool.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Apri tool</a>`
+                    ? `<a href="${App.escapeHtml(tool.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Apri tool <i data-lucide="external-link"></i></a>`
                     : `<button type="button" class="btn btn-secondary btn-sm" data-tool-preview="${App.escapeHtml(tool.id)}">Dettagli integrazione</button>`
               }
             </div>
@@ -94,9 +94,7 @@
     const addSlotHtml = `
       <article class="tool-card tool-card--add">
         <div class="tool-icon" style="background:var(--color-bg);color:var(--color-text-muted);" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
+          <i data-lucide="plus"></i>
         </div>
         <div>
           <h3>Nuovo tool del team</h3>
@@ -138,6 +136,7 @@
 
     const cardGuideBtn = grid.querySelector("#tools-card-guide-btn");
     if (cardGuideBtn) cardGuideBtn.addEventListener("click", openIntegrationGuide);
+    App.refreshIcons();
   }
 
   App.registerModule("tools", {

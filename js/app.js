@@ -633,34 +633,17 @@
       size: "sm",
       bodyHtml: `
         <div class="settings-section">
-          <div class="form-label" style="margin-bottom:8px;">Aspetto e tema</div>
-          <p class="text-small text-muted" style="margin-bottom:12px;">
-            La scelta viene salvata localmente per il tuo profilo.
-          </p>
+          <div class="form-label" style="margin-bottom:10px;">Tema</div>
           <div class="theme-picker" role="radiogroup" aria-label="Seleziona tema">
             <button type="button" class="theme-option ${current === "light" ? "active" : ""}" data-set-theme="light" role="radio" aria-checked="${current === "light"}">
-              <span class="theme-swatch theme-swatch--light" aria-hidden="true">
-                <i data-lucide="sun"></i>
-              </span>
-              <span class="theme-option-meta">
-                <strong>Chiaro</strong>
-                <span>Autunno caldo</span>
-              </span>
+              <i data-lucide="sun"></i>
+              <span>Chiaro</span>
             </button>
             <button type="button" class="theme-option ${current === "dark" ? "active" : ""}" data-set-theme="dark" role="radio" aria-checked="${current === "dark"}">
-              <span class="theme-swatch theme-swatch--dark" aria-hidden="true">
-                <i data-lucide="moon"></i>
-              </span>
-              <span class="theme-option-meta">
-                <strong>Scuro</strong>
-                <span>Autunno Deep</span>
-              </span>
+              <i data-lucide="moon"></i>
+              <span>Scuro</span>
             </button>
           </div>
-        </div>
-        <div class="settings-section settings-section--future">
-          <div class="form-label" style="margin-bottom:4px;">Altre personalizzazioni</div>
-          <p class="text-small text-muted">Preferenze future del laboratorio verranno aggiunte qui.</p>
         </div>
       `,
       footerHtml: `<button type="button" class="btn btn-primary" data-modal-close>Chiudi</button>`,
@@ -676,7 +659,7 @@
               b.classList.toggle("active", active);
               b.setAttribute("aria-checked", String(active));
             });
-            toast(`Tema impostato su ${nextTheme === "dark" ? "Scuro (Autunno Deep)" : "Chiaro (Autunno)"}.`);
+            toast(`Tema: ${nextTheme === "dark" ? "Scuro" : "Chiaro"}.`);
           });
         });
       }

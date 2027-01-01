@@ -38,14 +38,14 @@
     "sds_file"
   ];
 
-  // Icone SVG iniettate via JS per evitare che Live Server inietti script nei frammenti HTML
+  // Icone Lucide iniettate via JS per evitare che Live Server inietti script nei frammenti HTML
   const UI_ICONS = {
-    add: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-    import: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
-    export: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-    search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
-    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`
+    add: `<i data-lucide="plus"></i>`,
+    import: `<i data-lucide="upload"></i>`,
+    export: `<i data-lucide="download"></i>`,
+    search: `<i data-lucide="search"></i>`,
+    edit: `<i data-lucide="pencil"></i>`,
+    trash: `<i data-lucide="trash-2"></i>`
   };
 
   let lipids = [];
@@ -61,6 +61,7 @@
       const key = el.dataset.invIcon;
       if (UI_ICONS[key]) el.innerHTML = UI_ICONS[key];
     });
+    App.refreshIcons();
   }
 
   function calcClosedMg(row) {
@@ -372,6 +373,7 @@
             </td>
             <td>
               <span class="badge ${row.posizione === "chimico" ? "badge--pos-chimico" : "badge--pos-backup"}">
+                <i data-lucide="snowflake" class="icon-xs"></i>
                 ${App.escapeHtml(row.posizione === "chimico" ? "Chimico" : "Backup")}
               </span>
             </td>
@@ -381,9 +383,9 @@
                 canQuick
                   ? `
                     <div class="qty-control">
-                      <button type="button" class="btn-qty" data-action="dec" title="Rimuovi 1 vial" ${Number(row.vial) <= 0 ? "disabled" : ""}>−</button>
+                      <button type="button" class="btn-qty" data-action="dec" title="Rimuovi 1 vial" aria-label="Rimuovi 1 vial" ${Number(row.vial) <= 0 ? "disabled" : ""}><i data-lucide="minus"></i></button>
                       <span class="qty-value" style="min-width:28px;">${App.escapeHtml(row.vial)}</span>
-                      <button type="button" class="btn-qty" data-action="inc" title="Aggiungi 1 vial">+</button>
+                      <button type="button" class="btn-qty" data-action="inc" title="Aggiungi 1 vial" aria-label="Aggiungi 1 vial"><i data-lucide="plus"></i></button>
                     </div>
                   `
                   : `<span class="tabular" style="font-weight:600;">${App.escapeHtml(row.vial)}</span>`
@@ -398,22 +400,22 @@
               <div class="row-actions">
                 ${
                   canQuick && isClosed && Number(row.vial) > 0
-                    ? `<button type="button" class="btn btn-secondary btn-xs" data-action="open-vial" title="Scala 1 vial chiusa e segnala come aperta">Apri 1 vial</button>`
+                    ? `<button type="button" class="btn btn-secondary btn-xs" data-action="open-vial" title="Scala 1 vial chiusa e segnala come aperta"><i data-lucide="package-open"></i> Apri 1 vial</button>`
                     : ""
                 }
                 ${
                   canQuick && !isClosed
-                    ? `<button type="button" class="btn btn-ghost btn-xs" data-action="finish-vial" style="color:var(--color-danger);" title="Segna 1 vial aperta come terminata">Terminata</button>`
+                    ? `<button type="button" class="btn btn-ghost btn-xs" data-action="finish-vial" style="color:var(--color-danger);" title="Segna 1 vial aperta come terminata"><i data-lucide="check-circle-2"></i> Terminata</button>`
                     : ""
                 }
                 ${
                   canEdit
-                    ? `<button type="button" class="btn-icon" data-action="edit" title="Modifica riga">${UI_ICONS.edit}</button>`
+                    ? `<button type="button" class="btn-icon" data-action="edit" title="Modifica riga" aria-label="Modifica riga">${UI_ICONS.edit}</button>`
                     : ""
                 }
                 ${
                   canDelete
-                    ? `<button type="button" class="btn-icon btn-icon--danger" data-action="delete" title="Elimina riga">${UI_ICONS.trash}</button>`
+                    ? `<button type="button" class="btn-icon btn-icon--danger" data-action="delete" title="Elimina riga" aria-label="Elimina riga">${UI_ICONS.trash}</button>`
                     : ""
                 }
               </div>
@@ -422,6 +424,7 @@
         `;
       })
       .join("");
+    App.refreshIcons();
   }
 
   function renderPurchasesTable() {
@@ -477,10 +480,10 @@
 
         const linksHtml = [
           item.link_prodotto
-            ? `<a href="${App.escapeHtml(item.link_prodotto)}" target="_blank" rel="noopener" class="inv-link">Avanti / Shop</a>`
+            ? `<a href="${App.escapeHtml(item.link_prodotto)}" target="_blank" rel="noopener" class="inv-link">Avanti / Shop <i data-lucide="external-link" class="icon-xs"></i></a>`
             : "",
           item.link_alt
-            ? `<a href="${App.escapeHtml(item.link_alt)}" target="_blank" rel="noopener" class="inv-link inv-link--alt">Alt</a>`
+            ? `<a href="${App.escapeHtml(item.link_alt)}" target="_blank" rel="noopener" class="inv-link inv-link--alt">Alt <i data-lucide="external-link" class="icon-xs"></i></a>`
             : ""
         ]
           .filter(Boolean)
@@ -504,7 +507,7 @@
                 title="Passa il cursore per aprire la scheda prodotto"
               >
                 <span class="cell-primary">${App.escapeHtml(item.nome)}</span>
-                <span class="lipid-info-dot" aria-hidden="true">${item.sds_file ? "SDS" : "i"}</span>
+                <span class="lipid-info-dot" aria-hidden="true">${item.sds_file ? `<i data-lucide="file-text" class="icon-xs"></i>` : `<i data-lucide="info" class="icon-xs"></i>`}</span>
               </button>
               ${isBottleneck ? `<div class="cell-sub" style="color:var(--color-warn);font-weight:600;">Limite attuale 3C</div>` : ""}
             </td>
@@ -534,6 +537,7 @@
         `;
       })
       .join("");
+    App.refreshIcons();
   }
 
   function switchTab(tab) {
@@ -817,7 +821,7 @@
       : "";
 
     const sdsLinkHtml = sdsHref
-      ? `<a href="${App.escapeHtml(sdsHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-xs sds-open-btn">Apri PDF SDS ↗</a>`
+      ? `<a href="${App.escapeHtml(sdsHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-xs sds-open-btn"><i data-lucide="file-text"></i> Apri PDF SDS <i data-lucide="external-link"></i></a>`
       : `<span class="text-small text-muted">Nessun PDF collegato (<code>assets/sds/</code>)</span>`;
 
     pop.innerHTML = `
@@ -865,6 +869,7 @@
     }
 
     pop.hidden = false;
+    App.refreshIcons();
 
     // Posizionamento intelligente dentro la viewport
     const rect = anchorEl.getBoundingClientRect();

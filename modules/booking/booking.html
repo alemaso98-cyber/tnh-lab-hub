@@ -1,8 +1,5 @@
-<!-- Modulo: Prenotazione Strumenti -->
+<!-- Modulo: Prenotazione Strumenti (Google Calendar Ibrido) -->
 <section class="booking-module">
-  <!-- Elenco rapido strumenti disponibili -->
-  <div id="bk-instrument-grid" class="instrument-grid" aria-label="Strumenti disponibili"></div>
-
   <div class="booking-layout">
     <!-- Colonna sinistra: form nuova prenotazione -->
     <div class="card">
@@ -10,14 +7,26 @@
         <h3 class="card-title">Nuova prenotazione</h3>
       </div>
       <div class="card-body">
-        <div id="bk-viewer-notice" class="callout" hidden>
-          Con il ruolo <strong>viewer</strong> puoi consultare e filtrare il calendario, ma non inserire nuove prenotazioni.
-        </div>
-
         <form id="bk-form" style="display:flex;flex-direction:column;gap:12px;">
           <div>
             <label class="form-label" for="bk-instrument">Strumento *</label>
-            <select id="bk-instrument" class="form-control" required></select>
+            <select id="bk-instrument" class="form-control" required>
+              <option value="Cappa Porta">Cappa Porta</option>
+              <option value="Cappa Finestra">Cappa Finestra</option>
+              <option value="Ultracentrifuga">Ultracentrifuga</option>
+              <option value="Plate Reader">Plate Reader</option>
+              <option value="Flow Cytometer">Flow Cytometer</option>
+              <option value="DLS">DLS</option>
+              <option value="Cappa Chimica">Cappa Chimica</option>
+              <option value="Microfluidica">Microfluidica</option>
+              <option value="Microscopio Confocale">Microscopio Confocale</option>
+              <option value="EPR">EPR</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label" for="bk-user">Nome e Cognome *</label>
+            <input type="text" id="bk-user" class="form-control" placeholder="Es. Mario Rossi" required>
           </div>
 
           <div>
@@ -42,55 +51,35 @@
           </div>
 
           <p id="bk-error" class="form-error" role="alert" hidden></p>
+          <p id="bk-ok" class="text-small" style="color:#355E44;margin:0;" hidden></p>
 
           <button type="submit" id="bk-submit-btn" class="btn btn-primary btn-block">
-            Conferma prenotazione
+            Prenota Slot
           </button>
         </form>
+
+        <div style="margin-top:14px;">
+          <a href="https://calendar.google.com" target="_blank" rel="noopener" class="text-small" style="color:var(--primary,#7C2229);text-decoration:none;">
+            + Apri / aggiungi al tuo Google Calendar
+          </a>
+        </div>
       </div>
     </div>
 
-    <!-- Colonna destra: elenco prenotazioni filtrabile -->
+    <!-- Colonna destra: iframe Google Calendar -->
     <div class="card">
       <div class="card-header">
-        <h3 class="card-title">Prenotazioni programmate</h3>
-        <div class="booking-filters">
-          <div class="form-group">
-            <label class="form-label" for="bk-filter-instrument">Strumento</label>
-            <select id="bk-filter-instrument" class="form-control">
-              <option value="">Tutti gli strumenti</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bk-filter-date">Data</label>
-            <input type="date" id="bk-filter-date" class="form-control tabular">
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="bk-today-btn">Oggi</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="bk-reset-btn">Tutte</button>
-        </div>
+        <h3 class="card-title">Calendario Strumenti</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="bk-refresh-cal">Aggiorna vista</button>
       </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Fascia oraria</th>
-              <th>Strumento</th>
-              <th>Utente</th>
-              <th>Nota</th>
-              <th id="bk-actions-col">Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="bk-tbody">
-            <tr><td colspan="6" class="text-muted">Caricamento prenotazioni...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="table-footer">
-        <span id="bk-count-label">0 prenotazioni</span>
-        <span>Controllo anti-sovrapposizione attivo</span>
+      <div class="card-body" style="padding:12px;">
+        <iframe
+          id="bk-gcal-iframe"
+          src="https://calendar.google.com/calendar/embed?height=600&wkst=2&ctz=Europe%2FRome&mode=WEEK&showPrint=0&showCalendars=0&title=Prenotazione%20Strumenti&showTitle=0&src=ODM3NzJjYjdkNGRmNGFjNDUzYWExNWI1N2I4OGZjNDNjMDBmNGEzYmFmZjEwZDI0M2FjMzE1ZWEwNGY0ZDdmM0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=MTk3NjVlMTlhNDg4NGNmNDE1Nzg5OGNlOWExMGNkMjlmZWMxYzdkODE0YzRkZWExZDdlZjYzZTk1YzBkMDdiYUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=MzAyYTU3ZWI3MTM2ZjBiOTY5YmEzMmJmYTBiZTExZTExYmQ0ZTlhNTViODVlM2VjMTY5Zjc2ZWYxOWVmMmYyZUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=Mzk2ZTRiMjNkZWFmNTg0OTIzMGM5OTU4OGJiZDkxOGJlOGYxNTNiNzhkYTNlNTc1NWZkODczYzJkMjNkZWM1M0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=MWM0M2MzYWEzZmI4ZDZhY2Q1ZGVlZmI1MGZlZjc2OWNkODcyM2JiZjc1MTA1OGE1MWQyMTkwY2JkMGFhZGNkMUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=NTRmMjg0MDA2OGU3MzQ4N2EwMzljYmJkZDFlZDU4ZDg4OWNjZmNhMGYzY2Q1YWYxY2Y5NmNiYzY1MjUzMmJhNkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=YjI4ZTZkNWE3YTQwN2NiYmE5NTQwMDJjOTY5ZmFlMWJlNGNhNDQwZTQwOTgxYWNkNmI3MTY4NGY1OTZlNDI5ZkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=OTdlZjgxMjJiN2NmYzA3NDhmYzY4YmM1Y2UwYWYyMGVhODBiY2MzNjg1Y2I3MDM0OTEwNTYxN2E2MzE2MDE3NUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=YzRiMjdkYjFhNzYwZGJiZDA0ZjgzNGY0MTllMDEyZmFkZjJiN2YwZTY2ZDhhMzdhMTdkZWNjODg2MTc0ZGNlNkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=MjUyYTE5MmZhMGRiNzkxOGFkZGY4NjM2ODU1NzkzMzRmNjk3NDMxZDNjM2IwOTU2ZDliN2MzZWQxNWRlN2Q3MEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&color=%23ad1457&color=%23f4511e&color=%23e4c441&color=%233f51b5&color=%238e24aa&color=%230b8043&color=%23ef6c00&color=%23c0ca33&color=%23009688&color=%237986cb"
+          style="width:100%;height:620px;border:1px solid var(--border,#E6DDD3);border-radius:8px;background:#fff;"
+          frameborder="0"
+          scrolling="no">
+        </iframe>
       </div>
     </div>
   </div>

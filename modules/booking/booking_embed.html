@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prenotazione Strumenti - TNH Lab</title>
+  <style>
+    :root {
+      --bg: #F7F3EE;
+      --surface: #FFFDFB;
+      --border: #E6DDD3;
+      --text: #2B211F;
+      --text-muted: #766661;
+      --primary: #7C2229;
+      --primary-hover: #5E181E;
+      --ok-bg: #E4ECE6;
+      --ok-text: #355E44;
+      --err-bg: #F5E2E2;
+      --err-text: #8C2D2D;
+    }
+
+    [data-theme="dark"] {
+      --bg: #181312;
+      --surface: #221B1A;
+      --border: #382D2B;
+      --text: #F2EAE4;
+      --text-muted: #B3A39C;
+      --primary: #B84A52;
+      --primary-hover: #CE636B;
+      --ok-bg: #1F3025;
+      --ok-text: #95C2A3;
+      --err-bg: #361D1D;
+      --err-text: #E69999;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
+    .event-list { display: flex; flex-direction: column; gap: 10px; }
+    .event-item {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .event-title { font-weight: 600; font-size: 0.95rem; }
+    .event-time { font-size: 0.83rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <!-- Form Prenotazione -->
+    <div class="card">
+      <h2>Nuova Prenotazione</h2>
+      <form id="bookingForm">
+        <label for="instrument">Strumento</label>
+       <select id="bookingInstrument" required>
+            <option value="Cappa Porta">Cappa Porta</option>
+            <option value="Cappa Finestra">Cappa Finestra</option>
+            <option value="Ultracentrifuga">Ultracentrifuga</option>
+            <option value="Plate Reader">Plate Reader</option>
+            <option value="Flow Cytometer">Flow Cytometer</option>
+            <option value="DLS">DLS</option>
+            <option value="Cappa Chimica">Cappa Chimica</option>
+            <option value="Microfluidica">Microfluidica</option>
+            <option value="Microscopio Confocale">Microscopio Confocale</option>
+            <option value="EPR">EPR</option>
+         </select>
+
+        <label for="user">Nome e Cognome</label>
+        <input id="user" type="text" placeholder="Es. Mario Rossi" required />
+
+        <label for="date">Data</label>
+        <input id="date" type="date" required />
+
+        <label for="startTime">Ora Inizio</label>
+        <input id="startTime" type="time" value="09:00" required />
+
+        <label for="endTime">Ora Fine</label>
+        <input id="endTime" type="time" value="11:00" required />
+
+        <label for="notes">Note (opzionale)</label>
+        <textarea id="notes" rows="2" placeholder="Campione, protocollo..."></textarea>
+
+        <button type="submit" id="submitBtn">Prenota Slot</button>
+        <div id="statusMsg" class="alert"></div>
+      </form>
+    </div>
+
+    <!-- Lista Prenotazioni -->
+    <div class="card">
+      <h2>Prossime Prenotazioni (14 giorni)</h2>
+      <div id="eventList" class="event-list">
+        <div class="event-time">Caricamento in corso...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Incolla qui l'URL /exec del tuo deployment Google Apps Script
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZpE2-rOtjuZTziiZN-CsWn4jEz9LnRaSvPRl-aI6VRYkl5tNgQz9EbkcnD6KcOdA/exec';
+
+    // Sincronizza tema chiaro/scuro dall'Hub padre tramite localStorage
+    const savedTheme = localStorage.getItem('theme') || localStorage.getItem('tnh-theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+
+    // Imposta data di oggi di default
+    document.getElementById('date').valueAsDate = new Date();
+
+    async function loadEvents() {
+      const list = document.getElementById('eventList');
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message);
+
+        if (!data.events.length) {
+          list.innerHTML = '<div class="event-time">Nessuna prenotazione nei prossimi 14 giorni.</div>';
+          return;
+        }
+
+        list.innerHTML = data.events.map(ev => {
+          const s = new Date(ev.start);
+          const e = new Date(ev.end);
+          const dateStr = s.toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' });
+          const timeStr = `${s.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} – ${e.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+          return `
+            <div class="event-item">
+              <div>
+                <div class="event-title">${ev.title}</div>
+                <div class="event-time">${dateStr} · ${timeStr}</div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        list.innerHTML = `<div class="event-time">Errore nel caricamento: ${err.message}</div>`;
+      }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('statusMsg');
+      msg.className = 'alert';
+
+      const date = document.getElementById('date').value;
+      const start = `${date}T${document.getElementById('startTime').value}:00`;
+      const end = `${date}T${document.getElementById('endTime').value}:00`;
+
+      const payload = {
+        instrument: document.getElementById('instrument').value,
+        user: document.getElementById('user').value.trim(),
+        start: new Date(start).toISOString(),
+        end: new Date(end).toISOString(),
+        notes: document.getElementById('notes').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Salvataggio...';
+
+      try {
+        // Usiamo text/plain per evitare blocchi CORS preflight con Google Apps Script
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+          msg.className = 'alert ok';
+          msg.textContent = data.message;
+          loadEvents();
+        } else {
+          msg.className = 'alert err';
+          msg.textContent = data.message;
+        }
+      } catch (err) {
+        msg.className = 'alert err';
+        msg.textContent = 'Errore di rete: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Prenota Slot';
+      }
+    });
+
+    loadEvents();
+  </script>
+</body>
+</html>
